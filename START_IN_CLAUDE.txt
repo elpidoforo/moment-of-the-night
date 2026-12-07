@@ -1,0 +1,615 @@
+THE MOMENT OF THE NIGHT
+Single-file project handoff for Claude
+
+Use the build request below. All following sections are project reference material. The ZIP includes the full original Word document, PDF, source, original MP4, poster and tests. If only this text file is present, it contains enough context and starter code to implement the prototype. If the video and poster are unavailable, visibly label the example as a storyboard preview and use an original accessible visual treatment. Never imply a custom film has actually rendered in local demo mode.
+
+
+
+===== CLAUDE_BUILD_PROMPT.txt =====
+Build The Moment of the Night, a web app for ordering short, personalized event films. Work in the provided project and deliver executable code. Start by opening the existing app/index.html and reading brief/Product_and_acceptance.md and brief/Engineering.md. Use research/Competitor_Research.pdf and research/Benchmarks.csv to understand the business. The original 37-section development vision is in brief/Original_Concept.docx and .txt. The newer research and decisions below control the pilot. The file called CLAUDE.md contains project conventions.
+
+The core sale is a scheduled screening. The couple sees a short film starring them and the last shot leads directly into their real entrance. A friend can order a separate party clip to introduce a toast. Stories, recognizable faces and a precise ending matter more than a long runtime. Create original visuals, copy and story templates. Reference competitors for workflow and offer design only.
+
+Pilot audience and offers
+• The Entrance: two adult leads, one original story, 60–75 seconds, one included revision, downloadable widescreen MP4 and a cue sheet for the DJ. Test €199 as the default and €299 with a separate comparable cohort. Define the price on the server when a quote is issued and keep it stable for that order. Never display both as fake discounts.
+• The Toast: one adult guest of honor, 45–60 seconds, one editor review and one revision, an ending for a friend to introduce the toast. Test €79. Includes birthdays, bachelor and bachelorette parties. Handle surprise purchases with producer-reviewed permission for any identifiable face or voice. Allow a non-likeness illustrated version.
+• Cyprus pilot. Support English and Greek films, Greek text and names, accented characters and subtitles. Build localizable UI. Start with English UI and explicitly label any incomplete translations. Use EUR, configurable deadlines and the event’s local time zone.
+• Corporate activations, long films, 4K upscales, ten-person casts and self-serve partner portals belong in later releases.
+
+Build in milestones
+1. Reuse the functional demo and its original playable excerpt. Make the product pages mobile friendly. Offer creation with occasion, language, event date/venue, a brief three-question story interview and tone. Show examples before asking for payment. Use role-aware intake. A couple, a gift organizer, a producer and a venue contact have different access.
+2. Implement persistent orders, private image uploads by cast member, permission records, and a versioned story/still approval flow. Let the buyer see a free, clearly bounded sample or a private first still; cap production spend. Add an accessible producer queue. A producer can write the script, upload a still or replace an approved render with a new version. Require fresh approval when approved creative changes. Test manual fulfillment first, including real file delivery.
+3. Implement stable order quotes, deposits in test mode and idempotent payment callbacks. Add a job queue and a clearly named test adapter. A privileged producer can attach an actual final MP4 with scope-limited delivery links and a printable cue. Add real provider adapters only with documented credentials and test coverage. Webhook redelivery, job retries, expired links, event deadlines and cancellations must produce clear, consistent state. A render request must never silently charge twice.
+4. Instrument funnel counts, revisions and production minutes. Offer an optional partner referral code and record the paid booking it generated. Include a buyer status view and an operator view of due dates, missing approvals and failures. Keep media, anecdotes, names and private links out of analytics.
+
+Working approach
+• Use the supplied artwork, sample MP4 and sound as local assets. Build an original, restrained cinema-studio interface. Keep text legible, controls keyboard-operable and screen fits appropriate for small mobile devices. No autoplay with sound. Never use a fictional event as a customer testimonial.
+• Prefer an existing repository stack if one is supplied. When starting from this handoff, a typed web frontend, SQL database, private object storage and a background worker are suitable. A human-operated local path must work without paid services. Write migrations, setup instructions, an example environment file with blank values, and realistic fictional seed data. Implement the app, not just a requirements document.
+• Leave third-party keys out of client code. Never publish personal source photos or use biometric identity as sign-in. Keep deletions and consent withdrawals actionable. Separate event playback, personal sharing, portfolio consent and any licensed music usage. Make the final music and screening rights a producer check.
+• Test at least one wedding and one party order. Verify access control between two different customers, approval invalidation, duplicate webhooks, failed renders, stale quotes and role-limited download links. Check a Greek export on a mobile viewport. Give exact commands and report only tests actually executed.
+• If the session only supports a single interactive artifact, build a self-contained demo of both paths with a sample/preview, an editable three-beat storyboard, a local approval, a brief export and a printable cue. Preserve the product decisions below the surface. Label any simulated processing and omit live purchase buttons. If attached media cannot be embedded, show an expressly labeled illustrated storyboard and provide a slot for the bundled MP4.
+• End with: what now works, how to run it, what requires credentials or manual setup, and the next smallest production milestone. Continue through independent work when an integration is blocked.
+
+
+===== brief/Product_and_acceptance.md =====
+# Product and acceptance
+
+## Who makes the purchase
+
+| Occasion | Payer | Need and screening slot | Approval and playback |
+| --- | --- | --- | --- |
+| Wedding | Couple, sometimes a gifting family member | Introduce the couple in a way guests recognize. Show before the real entrance. | Named buyer approves the script. Featured people approve their likeness. DJ or planner gets the playback file and ending cue. |
+| Birthday, bachelor or bachelorette party | Friend organizing the event | One affectionate anecdote with a payoff, played before a speech or toast. | Organizer reviews tone and forbidden subjects. Featured adults control likeness. A host starts the clip. |
+| Corporate event | Agency or sponsor | Repeat a branded moment for many attendees. | A different order size and approval workflow. Backlog. |
+
+## Offer decisions
+
+The source brief ranges from €79 trailers to €799 longer premium films. Keep the founder’s signature ending, story templates, cast, private approvals, producer review, and venue handoff. For the pilot, shorten runtime, limit the cast and offer one revision. First sell a manual service to test the margin. Four-to-eight-minute films, voice cloning, complex partner billing and fully automated production can wait. A 15-second portfolio excerpt may show the look of the service. Label samples as fictional or client-approved.
+
+For The Entrance, test €199 or €299 for the same scope across comparable inquiries. For The Toast, test €79. Log actual bookings by offer. Make full price, taxes, any deposit, balance and cancellation terms clear before collecting money. Keep past quotes stable. The draft does not specify a deposit percentage. Leave it configurable by the operator. Full HD 16:9 is the pilot master. A short 9:16 version can be priced after measuring editing time.
+
+## First customer journey
+
+1. Watch an openly playable example with sound under user control. Compare the two formats, runtime, indicative price, included revision and expected handoff.
+2. Select who is buying, the event, date, venue and film language. Choose romantic, comedy or adventure as a starting point. Ask what happened, what only this group would recognize and what should happen on the final beat. For a roast, ask about subjects to avoid.
+3. Give each cast member a first name, role and optional pronunciation. Collect photo permission privately, then accept a small number of usable references. Offer a non-identifiable, illustrated surprise route when appropriate. A gift buyer’s approval is separate from permission to depict others.
+4. Review a versioned three-beat outline and likeness still. Invite one organizer to approve or request a bounded change. Preserve the final reveal by showing the structure and faces without playing the final film.
+5. Accept the frozen quote and pay the configured deposit in test mode. Show the expected delivery date and a human contact for deadline conflicts. Show real production status.
+6. Producer checks script, casting, captions, soundtrack and last-frame cue, then attaches the deliverable. Buyer reviews it. After final approval and any required balance, issue a private download and a limited venue handoff.
+7. Venue copy includes a local MP4, duration, audio start, operator instructions, last-frame cue, event time zone and a test-before-doors reminder. Keep private stories and source photos out of the venue view.
+
+## Pilot measurement
+
+Track eligible inquiries → quotes → paid deposits → approved and delivered orders. Capture hands-on editing minutes, media spend, revision count, on-time delivery and the second paid order from a referring partner. Group by product, equivalent offer price, language and channel. Avoid claiming a test winner from a small sample.
+
+Working decision rule from the research: five paid orders from unrelated customers, one second partner booking and direct costs covered on at least four of the five. Reassess after the pilot. A €200 order net of applicable sales tax with €40 commission, €25 other variable costs and two editor hours at €25/hour leaves €85 before overhead and acquisition. At four hours it leaves €35. These are planning assumptions.
+
+## Completion checklist
+
+| Scenario | Expected evidence |
+| --- | --- |
+| A new visitor on a small phone | Uses both paths without horizontal scrolling. Can play, pause and close the sample. Buttons and forms have names, errors and visible focus. |
+| Greek wedding order | Two names with accents survive save, approval, export and captions. Venue receives an entrance cue. |
+| Friend buys a party film | Form asks party-specific questions, uses one lead and records topics to avoid. Venue receives only the toast cue and essential playback data. |
+| Gifting and surprise | Producer verifies permission or selects the illustrated route. The recipient never receives an automatic surprise-spoiling email. |
+| Revision | A changed script or likeness invalidates approval on the affected version. The operator can see which version is current. |
+| Buyer and venue permissions | Each buyer sees only their orders. Venue cannot open private photos, pricing, full brief or producer notes. |
+| Render or payment fails | An actionable status is displayed, with retry for the authorized operator. Retrying preserves the original paid amount and order identity. |
+| Final handoff | Download is a playable media file. A producer checks length, sound, aspect ratio, names, subtitles and playback on the venue’s equipment. |
+
+
+===== brief/Engineering.md =====
+# Engineering handoff
+
+## What runs now
+
+The starter is plain HTML, CSS and browser JavaScript. Open app/index.html or serve app/ locally. model.js normalizes input and produces a versioned local JSON brief. studio.js handles UI, optional text-only local drafts, photo previews, storyboard approval, export and print. Store no production secrets or real orders in this frontend. Its local approval flag demonstrates the interaction. The production server must verify identity, permissions and approval state independently.
+
+## Recommended first vertical slice
+
+An authenticated buyer creates an order. Cast members grant permission, references enter private storage, and a producer writes the outline and attaches a still. The buyer approves a version. A test payment moves the job into production. The producer uploads a short MP4. The buyer approves the final cut. The venue opens a narrowly scoped delivery page and checks its download before the reception. An operator can finish this whole flow by hand while external AI providers are disabled.
+
+## Data and ownership
+
+| Entity | Essential fields and invariants |
+| --- | --- |
+| User, membership | Authentication subject, verified email, role. Roles: buyer, assigned producer, administrator. A venue link is a scoped capability. |
+| Project/order | Stable order ID, owner ID, occasion, time zone, event time, language, scope, deadline and current state. Keep price and payment status separate from creative status. |
+| Cast and permission | Order ID, adult subject, role, display name, permission scope and timestamp, withdrawal timestamp, reference to records. Require asset usage within the current grant. |
+| Asset | Parent order and cast ID, private object key, content type, byte size, purpose, processing status, expiry/deletion policy. Keep raw references separate from delivery files. |
+| CreativeVersion | Order ID, monotonically increasing version, story beats and timing, cast references, optional still assets, soundtrack plan, venue cue, producer author. |
+| Approval | Actor, exact version and asset IDs, approval type, timestamp, change request reason. Preserve an audit entry when a new version supersedes the old. |
+| Quote and payment | Currency and integer minor units, net/tax/gross, deposit and balance, cohort identifier, validity period, provider references, immutable ledger events. |
+| ProductionJob | Order and creative version, operation, dedupe key, attempt, provider task ID, outcome, actual spend and minutes. Associate finished outputs only with the approved version. |
+| Delivery | Final asset ID and version, applied QA checks, delivery state, grant scopes, access expiry and revocation time. |
+| Partner credit | Referral code, order ID, attribution policy and paid booking. One attribution per order. |
+
+## Service contracts
+
+Suggested endpoint names describe required behavior. Use the host project's conventions for URLs and authentication.
+
+| Operation | What the server must do |
+| --- | --- |
+| Create or update draft | Validate order ownership, occasion, date and text limits. Optimistically version updates to prevent one editor overwriting a newer draft. |
+| Request reference upload | Verify order membership, limits and permission. Issue a short-lived upload grant for one private object. Validate file contents after upload, normalize the image, remove unnecessary metadata, and reject unsupported files. |
+| Generate or attach storyboard | Allow producer or authorized worker only. Set a budget and timeout. Human review is required before the version goes to the buyer. |
+| Approve or request changes | Bind action to exact order and version. A stale browser sees a conflict and loads the latest version. Keep a named organizer for editorial approval. |
+| Accept quote and create checkout | Compute money on server. Create a unique checkout per accepted quote and amount. Keep expired quotes out of payment flows. Local test adapter must be plainly labeled. |
+| Receive payment callback | Verify using current provider guidance, deduplicate provider event IDs and enforce legal state transitions in a transaction. Reconcile duplicate or out-of-order events against the same quote. |
+| Queue render | Require current approval, valid permissions and any required deposit. Enforce one active equivalent job. Retry safely with capped attempts and a new operator decision at the budget ceiling. |
+| Attach or release final MP4 | Review dimensions, codec/playability, duration, audio, cue and naming. Require intact rights/approval plus the applicable payment policy. Associate grants with the exact released version. |
+| Download or revoke | Use short-lived links and least-privilege scopes. A revoked grant stops future server access. Tell the buyer that an already downloaded file cannot be remotely erased. Record explicit promotional permission separately. |
+
+## Order states
+
+Creative path: draft → awaiting permissions → story/still review → approved → production → cut review → ready for release → delivered. Changes return the item to an earlier review stage. Canceled projects stop queued work. Pause production when permission is withdrawn and review any affected delivered grants. Expired venue links can be reissued by the buyer or assigned producer.
+
+Payment path: unquoted → quote issued → deposit pending → deposit received → balance pending if applicable → paid. Use failed, expired, refunded and canceled outcomes in the payment ledger. A return from a checkout page is never proof of payment. Keep a simple test configuration for full payment if the operator prefers a single installment.
+
+## Provider boundaries and files
+
+Model the story writer, still generator, video provider, payment provider, storage and message sender as explicit adapters. Start with a manual producer adapter and deterministic fictional fixtures. For unknown SDK versions use the selected providers' current official docs when implementing. Report missing credentials in setup and integration status. Store secrets only on the server. No real email, billing, paid generations or public publishing by default.
+
+UTF-8 for names and subtitles. Keep a widescreen H.264/AAC MP4 that plays offline and a PDF or printable HTML cue sheet. Let a DJ access only those two assets. Keep a manual fallback if the venue’s sound system requires a different level, resolution or file. Make approval state visible in the export. A storyboard draft must never look like a delivered final clip.
+
+## Pilot telemetry
+
+Suggested events: sample_played, brief_started, brief_completed, quote_issued, deposit_received, approval_requested, approval_received, revision_requested, production_started, cut_delivered, venue_file_downloaded and partner_repeat_booking. Store anonymous counts or internal IDs, elapsed time, declared product, cohort and source. No free-text fields, photographs, email addresses, private URLs or credentials in analytics.
+
+## Before taking real orders
+
+Exercise two isolated customer accounts, both occasions and film languages, expiry/revocation, file validation, approval conflicts, duplicate payment callbacks, provider failures, withdrawals and final downloads. Test a full manual path with no external AI service. Record actual limitations. Confirm the business's music permissions, refund terms, local payment/tax configuration and retention policy before turning on live operations.
+
+
+===== research/Benchmarks.csv =====
+Service,Geography,Product,Unit or example,Advertised price as researched 2026-12-07,Lesson for the pilot,Source,Examples or second source
+AURA Production,Israel,Direct wedding entrance,60–95 s,"₪1,500 signature",Approve characters and give the venue and DJ the entrance cue.,https://aura-production.co.il/en/,https://aura-production.co.il/films.html
+Starring You Two,Online,Direct couple film,60 s,US$49 animated / US$79 real faces,Compare visual styles on the same story.,https://starringyoutwo.com/,
+AOOI,Online,Direct couple film,60 s,From US$249 / reception cut from US$349,Approve likeness stills before animation.,https://aooi.ai/weddings/,
+SF Videography,Greece,Filmed reception comedy,4:32 heist example,Not quoted on source page,Write for a room that knows the cast.,https://www.sfvideography.com/pre-wedding,
+Hare Movie,Japan,Templated opener,13 photos,"¥7,700 incl. tax",Try a personal preview before purchase.,https://haremovie.wedding/openingmovie/move,
+Ginji Creative Works,Japan,Filmed opener,60–90 s,"¥80,000 before tax",Separate film preparation and venue checks.,https://ginjicreativeworks.com/wedding/movie/,
+Cinetopia,Cyprus,Same-day edit,Reception screening,Not quoted on source page,Check how many screenings the running order can accommodate.,https://www.cinetopia.com.cy/services/,
+Wishes Made Easy,UK,Stag-party video gift,Per greeting,From £27.99,Obtain name pronunciation and an inside joke.,https://wishesmadeeasy.com/pages/stag-do-video-message,
+Toastlee,Online,Birthday and party roast,60 s / 90 s,US$75 / US$129,Interview the organizer for material.,https://www.toastlee.com/,
+Premier Rôle,France,Birthday trailer,45 s / 90 s,Intro €120 / €225 before fees,Test the value of personal anecdotes and dialogue.,https://comeup.com/fr/service/563934/creer-une-video-anniversaire-personnalisee-en-bande-annonce-de-film-ia-avec-votre-proche-en-heros,
+Tribute,Online,Group gift,Per group video,DIY from US$35 / concierge US$99,Let friends contribute from one link.,https://www.tribute.co/pricing/,https://www.tribute.co/for/wedding/
+Evatril,India pricing,Video invitation,30 s,"₹1,200 incl. GST",Offer original story templates with bounded customization.,https://www.evatril.com/ai-video-invitation,
+GUESTPIX,Online,Gallery distribution,Partner gallery bundles,Up to 30% off retail on bundles,Start partner sales with referrals.,https://help.guestpix.com/article/151-how-do-i-become-a-guestpix-partner-as-a-wedding-or-event-professional,
+CrowdClip,Australia case,Corporate participation,Per event,Undisclosed in case study,One approved template can support individual event clips.,https://www.crowdclip.com/case-studies/fifa-fan-festival-turns-live-site-moments-into-personalised-fan-videos,
+
+
+===== Eight-pillar research and recommendations =====
+
+Report page 1
+THE MOMENT OF THE NIGHT
+RESEARCH BRIEF     /     7 DECEMBER 2026
+Who already sells this moment?
+An international comparison of personalized short films, live wedding openers, party gifts and event
+video services.
+COMPETITOR RESEARCH  /  EVENT ENTERTAINMENT
+1 / 5
+The closest match is already on sale.
+AURA sells a 60 to 95 second AI wedding entrance film in Israel. Its signature package includes the
+couple as characters, a file for the venue and coordination with the DJ. The gallery identifies the
+approximately 80-second Dragon Riders film as the version shown at the wedding. Watch the
+ending with the sound on. Full films · Package
+The comparison to make in Cyprus
+Show planners an entrance trailer alongside a same-day wedding edit. Ask where they would put
+each in the running order and which supplier would introduce it to the couple. Cinetopia already
+films, edits and screens a same-day highlight at Cypriot receptions. Cinetopia services
+Two numbers that matter for different reasons
+In Japan, Zexy’s 2024 survey estimated that 76.4% of respondents who used video entertainment
+at their wedding event used it during the opening. Respondents could select several moments. This
+measures an existing screening habit. In Cyprus, CYSTAT recorded 10,334 marriages in 2024,
+including 5,709 resident marriages. The pool of receptions with a screen, a willing planner and a
+buyer remains unknown. Zexy, p. 245 · CYSTAT, p. 3
+First product to test
+A couple buys a 60 to 75 second entrance trailer. They send three anecdotes and separate photos,
+approve a likeness still and the story outline, then receive a widescreen file. A planner or DJ checks
+the venue copy and cues the entrance. A friend buying a 45 to 60 second party roast is the second
+buyer to test.
+Evidence behind the recommendations
+Pages 2 and 3 compare official offers, portfolios, a seller listing and a vendor case study. Prices use
+the currency and terms shown by each seller. Public offers establish what buyers can choose. Sales
+volume, buyer willingness to pay, repeat bookings, delivered quality and production margin still
+need direct testing.
+
+Report page 2
+THE MOMENT OF THE NIGHT
+RESEARCH BRIEF     /     7 DECEMBER 2026
+Wedding products to study
+Start with the films, then compare what the organizer receives for the advertised price.
+COMPETITOR RESEARCH  /  EVENT ENTERTAINMENT
+2 / 5
+AURA Production / Israel
+60 to 95 second entrance trailer. The signature offer displays ₪1,500, includes the couple’s characters
+and synchronizes the entrance with the DJ. The lower ₪1,000 tier uses AURA’s own characters.
+Learn Show the full film and its transition into the live entrance. Watch the films · Pricing
+Starring You Two / Online
+For 60 seconds, US$49 buys the animated version and US$79 buys the real-face version. At 90
+seconds the prices are US$69 and US$119. One revision is included. Its “In every lifetime” script can
+be previewed before payment.
+Learn Let buyers compare the two visual styles on the same story. See examples and pricing
+AOOI / Online
+A 60-second film with four to six looks starts at US$249. Its reception package, including a widescreen
+version, starts at US$349. The couple approves stills before animation.
+Learn Use approval of each person’s appearance to catch costly errors early. View the packages
+SF Videography / Greece
+The studio films the couple and their friends for a surprise reception screening. Its portfolio includes a
+4:32 heist parody and a 3:46 lip-sync. The cited page gives no price.
+Learn Test whether one true incident and a recognizable friend can carry a shorter comedy. Watch the
+heist and lip-sync
+Hare Movie and Ginji Creative Works / Japan
+Hare’s Move opener uses 13 photos, offers a free personalized preview and costs ¥7,700 including
+tax. Ginji’s location-filmed 60 to 90 second opener costs ¥80,000 before tax and takes three to four
+weeks after the shoot.
+Learn The same reception slot supports a template or a directed commission. Compare what each buyer
+must contribute. Hare sample · Ginji offer
+Cinetopia / Cyprus
+The studio captures footage on the wedding day and edits it on location for a reception screening. The
+service page does not quote a standalone price.
+Learn Ask whether the entrance is available when a same-day screening is already booked. See the
+same-day edit service
+
+Report page 3
+THE MOMENT OF THE NIGHT
+RESEARCH BRIEF     /     7 DECEMBER 2026
+What other products can teach us
+Party gifts, invitations, guest contributions and corporate events each solve a different part of the
+problem.
+COMPETITOR RESEARCH  /  EVENT ENTERTAINMENT
+3 / 5
+Wishes Made Easy and Toastlee / Party gifts
+UK stag-do greetings with real performers start at £27.99. Toastlee lists US$75 for a 60-second roast
+and US$129 for 90 seconds. It gathers material through a roughly ten-minute interview.
+Learn Give the best friend a short interview, a pronunciation field and a place to rule out sensitive jokes.
+Stag-night offer · Roast pricing
+Premier Rôle / France
+The creator lists introductory birthday trailer prices of €120 for 45 seconds and €225 for 90 seconds
+before marketplace payment fees. The longer tier adds personal anecdotes, French dialogue and two
+revisions.
+Learn Test whether buyers pay for the writing and dialogue, then track the editing time they add. Read the
+listing
+Tribute / Video gifts
+Friends and relatives contribute by phone through one link. DIY starts at US$35 and the concierge edit
+is listed at US$99. The wedding page shows an example from Steph and Jason.
+Learn Let three friends each contribute a voice note. Give one organizer final edit approval. Wedding
+example · Pricing
+Evatril / India
+An AI invitation replaces a sample couple in a pre-designed film using one photo per person. The
+Indian price is ₹1,200 for 30 seconds, including GST. It is delivered as an invitation.
+Learn Create a small set of original, previewable scenes. A fixed shot sequence makes a low-cost option
+easier to produce. See the workflow
+GUESTPIX / Wedding partner sales
+Event professionals can earn a referral commission or prebuy bundles of 5, 10 or 20 galleries at
+discounts of up to 30%. The product collects event photos and videos.
+Learn Test a referral with one planner first. A prepaid bundle makes sense once a partner brings repeat
+bookings. Partner terms
+CrowdClip / Corporate and sports events
+At Sydney’s FIFA Fan Festival, the vendor reports that more than 1,000 attendees received
+personalized videos assembled from event footage and one approved template. The case study gives
+no price.
+Learn For an event agency, test a separate offer priced per activation, with a clip allowance and brand
+approval. Read the case study
+
+Report page 4
+THE MOMENT OF THE NIGHT
+RESEARCH BRIEF     /     7 DECEMBER 2026
+Eight-pillar evaluation
+Each assessment reflects the public evidence. The final column names the decision that fieldwork
+should settle.
+COMPETITOR RESEARCH  /  EVENT ENTERTAINMENT
+4 / 5
+01 Buyer
+Two plausible buyers
+For weddings, the couple can pay while the DJ controls playback. For parties,
+a friend can pay and present the surprise. Record payer, approver and
+operator on every inquiry.
+02 Need
+Clear occasion
+A live entrance has an identifiable cue. A roast opens a speech or party. Ask
+organizers what they used at their last event and what they actually spent.
+03 Competition
+Direct rivals exist
+AURA already combines a short AI film, recognizable characters and DJ
+coordination. Test a sample built around a real anecdote against a visually
+similar generic trailer.
+04 Launch market
+Cyprus pilot justified
+Recruit local and destination-wedding planners separately. Count reachable
+upcoming receptions with screens and capture the eligible-event
+denominator.
+05 Product
+Start with one clip
+Try a 60 to 75 second entrance trailer with two leads, one approval and one
+entrance cue. Validate guest comprehension and whether they recognize
+the couple on a venue screen.
+06 Pricing
+Wide range of offers
+US$49 and US$249 are both public starting points for substantially different
+60-second products. Test the same assisted offer at two prices and record
+deposits, edits and margin.
+07 Production
+Quality unverified
+Get permission from featured people and offer a surprise version to which
+they can agree without seeing the ending. Rehearse offline playback,
+legibility and name pronunciation.
+08 Distribution
+Channel unproven
+Offer a DJ and a planner the same sample. Track pitches, eligible events,
+bookings and second bookings. Ask who owns the handoff if two suppliers
+are sharing the same screen.
+
+Report page 5
+THE MOMENT OF THE NIGHT
+RESEARCH BRIEF     /     7 DECEMBER 2026
+A paid test before an app
+The research supports testing a short event service. Deposits, delivery time and repeat bookings
+should guide the software investment.
+COMPETITOR RESEARCH  /  EVENT ENTERTAINMENT
+5 / 5
+1. Sell an exact moment
+Use two demos made with consenting adults and original material. Wedding: a 60 to 75 second
+Greek or English entrance trailer, ending on the couple’s cue. Party: a 45 to 60 second roast that a
+friend can introduce before a toast. Use an offline MP4 for the venue and a private preview for the
+organizer.
+2. Find out whether the price covers the work
+The original brief proposes a trailer from €79 and a longer film from €199. For the assisted wedding
+clip, test €199 and €299 for the same deliverables across comparable inquiries. Use €79 as a
+separate party or template price experiment. Record buyer segment, quoted price, deposit and
+reason for declining. These are proposed test prices.
+3. Measure costs on every order
+Illustration using €200 of revenue after applicable sales tax. A 20% partner commission (€40), €25
+of media, music and processing costs, and two hours of editing at €25 per hour leave €85 before
+overhead and acquisition. Four hours leave €35. Ask the team to time story collection, face fixes,
+revisions and the venue file check separately.
+4. Test in front of the audience
+Use a permitted rehearsal or screening. Ask guests independently who they recognized and which
+detail they remember. Ask the DJ whether the cue worked and the buyer whether they would have
+paid the full quoted price. Seek separate permission to film audience reactions or use the clip as a
+public example.
+5. Decide what to build
+An initial decision rule: complete five paid orders from unrelated buyers, obtain at least one second
+booking from a partner and cover direct costs including editor time on four of the five. These small
+counts justify another pilot. If buyers pay but revisions erase the margin, simplify the cast or the
+visual style. If the room likes it but partners cannot place it, test a speech-opening clip bought by a
+friend.
+
+
+===== Offline starter source =====
+Create each source file at the indicated relative path. The media files are included separately in the ZIP.
+
+
+===== app/index.html =====
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f3ec"><title>The Moment of the Night · Short film studio</title>
+<link rel="stylesheet" href="studio.css"><script defer src="model.js"></script><script defer src="studio.js"></script>
+</head><body>
+<header><div class="top wrap"><a class="brand" href="#home" aria-label="The Moment of the Night, home"><span class="mark" aria-hidden="true">M</span><span>The Moment<br>of the Night</span></a><nav aria-label="Main"><a href="#formats">Film formats</a><a class="top-cta" href="#studio">Enter the studio <span aria-hidden="true">↗</span></a></nav></div></header>
+<main id="home">
+<section class="hero"><div class="hero-in wrap"><div class="hero-copy"><p class="over">Personal film studio</p><h1>Your entrance,<br><em>on film.</em></h1><p class="lead">Turn the stories your friends tell about you into a short film for the room. Time the last frame to your first step inside.</p><div class="actions"><a class="button gold" href="#studio">Create your brief <span aria-hidden="true">↗</span></a><button type="button" class="sample-text" id="watch-top">▶ &nbsp;Play excerpt</button></div></div><figure class="poster"><button type="button" class="poster-hit" id="watch-poster" aria-label="Play At the Aster, a 15-second illustrated excerpt"><img src="assets/cinema-poster.jpg" alt="An illustrated art deco cinema at dusk, with two people on the carpet outside"><span class="play" aria-hidden="true">▶</span></button><figcaption><span>At the Aster</span><span>Illustrated excerpt · 0:15</span></figcaption></figure></div></section>
+<section class="wrap formats" id="formats"><div class="section-head"><h2>Choose your moment.</h2><p>Two pilot formats</p></div><div class="formats-grid"><button class="format" type="button" data-format="wedding"><span><small>60–75 seconds</small><strong>The Entrance</strong><span>A couple’s story, ending on the DJ’s cue.</span></span><b aria-hidden="true">↗</b></button><button class="format party" type="button" data-format="party"><span><small>45–60 seconds</small><strong>The Toast</strong><span>A friend’s birthday, stag or hen party opener.</span></span><b aria-hidden="true">↗</b></button></div></section>
+<section id="studio" class="wrap studio"><div class="section-head"><h2>The studio.</h2><p>Local demo · No payment</p></div><div class="workbench"><aside><p class="over">Production brief</p><ol id="steps"><li aria-current="step">The event</li><li>Your story</li><li>Review &amp; handoff</li></ol><div class="draft-controls"><button id="save" class="link" type="button">Save draft on this device</button><button id="erase" class="link" type="button" hidden>Forget saved draft</button><p id="storage" role="status"></p></div></aside>
+<div class="work"><form id="event"><h3 tabindex="-1">The event</h3><div class="fields"><label>Film format<select name="format"><option value="wedding">The Entrance · Wedding</option><option value="party">The Toast · Party</option></select></label><label>Film language<select name="language"><option value="en">English</option><option value="el">Greek</option></select></label><label><span id="star-label">First lead’s name</span><input required maxlength="50" name="lead" placeholder="First name"></label><label id="second-field">Second lead’s name<input name="second" required maxlength="50" placeholder="First name"></label><label>Event date (optional)<input type="date" name="date"></label><label>Venue (optional)<input maxlength="90" name="venue" placeholder="Venue or city"></label></div><button class="button dark" type="submit">Continue to story →</button></form>
+<form id="story" hidden><h3 tabindex="-1">Your story</h3><p class="help">Give us one real detail for each beat. Write in the film language you chose.</p>
+<label><span id="q1">Where did it begin?</span><textarea required maxlength="360" name="origin" rows="2"></textarea></label>
+<label><span id="q2">Which detail would your friends recognize?</span><textarea required maxlength="360" name="detail" rows="2"></textarea></label>
+<label><span id="q3">How should the film lead into your entrance?</span><textarea required maxlength="360" name="ending" rows="2"></textarea></label>
+<label>Topics to leave out (optional)<input maxlength="220" name="offlimits"></label>
+<label>Reference photo (optional)<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label><p class="help">Visible only on this device during this session. Only choose a photo you have permission to use.</p><div id="photo-wrap" hidden><img id="photo-preview" alt="Selected reference photo"><button id="remove-photo" type="button" class="link">Remove photo</button></div><p id="photo-status" role="status"></p>
+<div class="actions"><button type="button" id="back-event" class="link">← Event</button><button class="button dark" type="submit">Preview storyboard →</button></div></form>
+<section id="review" hidden><h3 tabindex="-1">Review &amp; handoff</h3><p id="review-heading"></p><ol id="beats" class="beats"></ol><p id="quote" class="quote"></p><label class="check"><input type="checkbox" id="approved">I approve this draft storyboard.</label><div class="actions"><button class="button dark" id="download" disabled>Download brief</button><button class="button outline" id="cue" disabled>Print cue sheet</button></div><p class="help">Downloads a local production brief. The studio has not booked or rendered a film.</p><button id="back-story" class="link">← Edit story</button></section>
+<p role="status" id="notice"></p></div></div></section>
+</main><footer><div class="wrap">The Moment of the Night <span>Personal film studio</span></div></footer>
+<dialog id="player" aria-labelledby="player-title"><div class="player-head"><h2 id="player-title">At the Aster</h2><button id="close-video" aria-label="Close excerpt">✕</button></div><video id="movie" controls playsinline preload="none" poster="assets/cinema-poster.jpg"><source src="assets/cinema-excerpt.mp4" type="video/mp4">Your browser cannot play the MP4.</video><p>A 15-second illustrated concept with an original instrumental score.</p></dialog>
+<section id="print-sheet" aria-label="Printable cue sheet"></section>
+</body></html>
+
+
+===== app/model.js =====
+/* Shared by the browser and Node's built-in test runner. */
+function createStudioModel() {
+  const offers = Object.freeze({
+    wedding: {title: "The Entrance", seconds: 75, priceEUR: 199, breaks: [0, 20, 55, 75]},
+    party: {title: "The Toast", seconds: 60, priceEUR: 79, breaks: [0, 15, 43, 60]}
+  });
+  const labels = {
+    en: {
+      wedding: ["How it began", "The detail only you know", "The entrance"],
+      party: ["Meet the guest of honor", "The inside joke", "Raise a glass"],
+      cue: {wedding: "On the last frame, bring up the entrance music and announce the couple.", party: "On the last frame, hand the microphone to the person giving the toast."}
+    },
+    el: {
+      wedding: ["Πώς ξεκίνησαν όλα", "Η δική σας λεπτομέρεια", "Η είσοδος"],
+      party: ["Το τιμώμενο πρόσωπο", "Το αστείο της παρέας", "Η πρόποση"],
+      cue: {wedding: "Στο τελευταίο καρέ, ξεκινήστε τη μουσική της εισόδου και αναγγείλετε το ζευγάρι.", party: "Στο τελευταίο καρέ, δώστε το μικρόφωνο στο άτομο που θα κάνει την πρόποση."}
+    }
+  };
+  const limits = {lead:50, second:50, venue:90, date:10, origin:360, detail:360, ending:360, offlimits:220};
+  function normalize(input = {}) {
+    const data = {format:input.format === "party" ? "party" : "wedding", language:input.language === "el" ? "el" : "en"};
+    for (const [key, max] of Object.entries(limits)) {
+      data[key] = typeof input[key] === "string" ? input[key].trim().slice(0, max) : "";
+    }
+    if (data.format === "party") data.second = "";
+    return data;
+  }
+  function makeBrief(raw) {
+    const d = normalize(raw);
+    for (const name of ["lead", "origin", "detail", "ending", ...(d.format === "wedding" ? ["second"] : [])]) {
+      if (!d[name]) throw new Error("Complete the event and all three story beats.");
+    }
+    const offer = offers[d.format], copy = labels[d.language];
+    const scenes = [d.origin,d.detail,d.ending].map((text,i) => ({
+      startSecond:offer.breaks[i], endSecond:offer.breaks[i+1], title:copy[d.format][i], text
+    }));
+    return {schemaVersion:1, status:"local_storyboard_draft", format:d.format, title:offer.title,
+      filmLanguage:d.language, cast:[d.lead, d.second].filter(Boolean),
+      eventDate:d.date || null, venue:d.venue || null, topicsToAvoid:d.offlimits,
+      durationSeconds:offer.seconds, scenes, venueCue:copy.cue[d.format],
+      indicativePrice:{currency:"EUR",amount:offer.priceEUR}, assets:[], paymentStatus:"none"};
+  }
+  return {normalize, makeBrief, offers};
+}
+const MomentStudio = createStudioModel();
+if (typeof module !== "undefined" && module.exports) module.exports = MomentStudio;
+
+
+===== app/studio.js =====
+(() => {
+  const byId = (id) => document.getElementById(id);
+  const eventForm = byId("event"), storyForm = byId("story"), review = byId("review");
+  const panels = [eventForm, storyForm, review], storageKey = "moment-night.draft.v1";
+  const fields = [...eventForm.elements, ...storyForm.elements].filter(el => el.name);
+  let brief = null, photoURL = null;
+  function rawData() {
+    return Object.fromEntries(fields.map(field => [field.name, field.value]));
+  }
+  const party = () => eventForm.elements.format.value === "party";
+  function updateFormat() {
+    const isParty = party();
+    byId("star-label").textContent = isParty ? "Guest of honor’s name" : "First lead’s name";
+    byId("second-field").hidden = isParty;
+    eventForm.elements.second.disabled = isParty;
+    eventForm.elements.second.required = !isParty;
+    const prompts = isParty
+      ? ["What occasion brings everyone together?", "What inside joke will the guest of honor enjoy?", "What should the host say as the toast begins?"]
+      : ["Where did it begin?", "Which detail would your friends recognize?", "How should the film lead into your entrance?"];
+    prompts.forEach((value,i) => { byId("q"+(i+1)).textContent = value; });
+  }
+  function step(index, focus = true) {
+    panels.forEach((panel,i) => { panel.hidden = i !== index; });
+    [...byId("steps").children].forEach((li,i) => {
+      if (i===index) li.setAttribute("aria-current","step"); else li.removeAttribute("aria-current");
+    });
+    if (focus) panels[index].querySelector("h3").focus();
+    byId("notice").textContent = "";
+  }
+  function invalidate() {
+    brief = null;
+    byId("approved").checked = false;
+    toggleExport();
+    byId("print-sheet").replaceChildren();
+  }
+  function toggleExport() {
+    const disabled = !(brief && byId("approved").checked);
+    byId("download").disabled = disabled;
+    byId("cue").disabled = disabled;
+  }
+  function validate(form) {
+    for (const field of form.querySelectorAll("[required]")) {
+      if (!field.disabled) field.setCustomValidity(field.value.trim() ? "" : "Please complete this field.");
+    }
+    return form.reportValidity();
+  }
+  fields.forEach(field => field.addEventListener("input", () => {field.setCustomValidity("");invalidate();}));
+  eventForm.elements.format.addEventListener("change", updateFormat);
+  document.querySelectorAll("[data-format]").forEach(btn => btn.addEventListener("click", () => {
+    eventForm.elements.format.value = btn.dataset.format;
+    updateFormat(); invalidate(); step(0); byId("studio").scrollIntoView();
+  }));
+  eventForm.addEventListener("submit", e => { e.preventDefault(); if(validate(eventForm)) step(1); });
+  byId("back-event").addEventListener("click", () => step(0));
+  byId("back-story").addEventListener("click", () => {invalidate(); step(1);});
+  function node(tag, text) {const el=document.createElement(tag);el.textContent=text;return el;}
+  storyForm.addEventListener("submit", e => {
+    e.preventDefault();
+    if (!validate(storyForm)) return;
+    try { brief = MomentStudio.makeBrief(rawData()); }
+    catch (error) { step(0);byId("notice").textContent = error.message;return; }
+    byId("review-heading").textContent = brief.title+" · "+brief.cast.join(" & ")+" · "+brief.durationSeconds+" seconds";
+    const list = byId("beats");list.replaceChildren();
+    for (const scene of brief.scenes) {
+      const li = document.createElement("li");
+      li.append(node("small",scene.startSecond+"–"+scene.endSecond+"s"),node("strong",scene.title),node("p",scene.text));
+      list.append(li);
+    }
+    byId("quote").textContent = "Pilot price to test: €"+brief.indicativePrice.amount+". No charge or reservation in this demo.";
+    step(2);toggleExport();
+  });
+  byId("approved").addEventListener("change",toggleExport);
+  byId("download").addEventListener("click", () => {
+    if (!brief || !byId("approved").checked) return;
+    const approvedBrief = {...brief,status:"locally_approved_storyboard",approvedAt:new Date().toISOString()};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(approvedBrief,null,2)],{type:"application/json"}));
+    const a=document.createElement("a"); a.href=url; a.download="moment-production-brief.json";
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    byId("notice").textContent="Production brief exported.";
+  });
+  byId("cue").addEventListener("click", () => {
+    if (!brief || !byId("approved").checked) return;
+    const el=byId("print-sheet");el.replaceChildren();
+    const elLang=brief.filmLanguage === "el";
+    el.lang=brief.filmLanguage;
+    el.append(node("h1",elLang?"Οδηγίες προβολής":"Venue cue sheet"),
+      node("p",brief.title+" · "+brief.cast.join(" & ")),
+      node("p",[brief.venue,brief.eventDate].filter(Boolean).join(" · ")),
+      node("p",elLang?"Προσχέδιο για πρόβα. Εκκρεμεί η παράδοση του τελικού αρχείου.":"Rehearsal draft. Final media delivery is pending."),
+      node("p",elLang?"Δοκιμάστε την εικόνα και τον ήχο εκτός σύνδεσης πριν την είσοδο.":"Test the local file on the venue screen and sound system before doors open."));
+    for(const scene of brief.scenes) el.append(node("p",scene.startSecond+"–"+scene.endSecond+"s · "+scene.title));
+    el.append(node("p",brief.venueCue));
+    window.print();
+  });
+  function releasePhoto() {
+    if(photoURL) URL.revokeObjectURL(photoURL);
+    photoURL=null;byId("photo-preview").removeAttribute("src");byId("photo-wrap").hidden=true;
+  }
+  byId("photo").addEventListener("change", () => {
+    releasePhoto();byId("photo-status").textContent="";
+    const f=byId("photo").files[0];if(!f)return;
+    if(!["image/jpeg","image/png","image/webp"].includes(f.type) || f.size>8*1024*1024){
+      byId("photo").value="";byId("photo-status").textContent="Choose a JPEG, PNG or WebP under 8 MB.";return;
+    }
+    photoURL=URL.createObjectURL(f);byId("photo-preview").src=photoURL;byId("photo-wrap").hidden=false;
+  });
+  byId("photo-preview").addEventListener("error",()=>{releasePhoto();byId("photo").value="";byId("photo-status").textContent="This image could not be opened.";});
+  byId("remove-photo").addEventListener("click",()=>{releasePhoto();byId("photo").value="";byId("photo-status").textContent="Photo removed.";});
+  byId("save").addEventListener("click", () => {
+    try {
+      localStorage.setItem(storageKey,JSON.stringify({version:1,data:MomentStudio.normalize(rawData())}));
+      byId("storage").textContent="Text saved. Photos stay in this session.";byId("erase").hidden=false;
+    } catch {byId("storage").textContent="This browser could not save the draft.";}
+  });
+  byId("erase").addEventListener("click", () => {
+    try {localStorage.removeItem(storageKey);byId("storage").textContent="Saved copy removed from this device.";byId("erase").hidden=true;}
+    catch {byId("storage").textContent="This browser could not remove the saved draft.";}
+  });
+  try {
+    const stored = localStorage.getItem(storageKey);
+    if(stored){
+      byId("erase").hidden=false;
+      const parsed=JSON.parse(stored);
+      if(parsed.version===1 && parsed.data && typeof parsed.data==="object"){
+        const restored=MomentStudio.normalize(parsed.data);
+        fields.forEach(f=>{f.value=restored[f.name]||"";});
+        byId("storage").textContent="Saved text restored.";
+      }
+    }
+  } catch {byId("storage").textContent="Saved draft unavailable.";}
+  updateFormat();
+  const dialog=byId("player"), movie=byId("movie");
+  function showMovie(){dialog.showModal(); movie.play().catch(()=>{});}
+  byId("watch-top").addEventListener("click",showMovie);
+  byId("watch-poster").addEventListener("click",showMovie);
+  byId("close-video").addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("close",()=>movie.pause());
+})();
+
+
+===== app/studio.css =====
+:root{color-scheme:light;--paper:#f6f2e9;--ink:#211d25;--muted:#665f65;--plum:#241d2c;--gold:#f0c89b;--rule:#d3c9bb;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:18px}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans)}button,input,textarea,select{font:inherit}button,a{touch-action:manipulation}a{color:inherit;text-decoration:none}button{cursor:pointer}button:disabled{cursor:default;opacity:.42}:focus-visible{outline:3px solid #a15231;outline-offset:4px}[hidden]{display:none!important}.wrap{width:min(1136px,calc(100% - 80px));margin:auto}.top,.section-head,footer .wrap,.player-head,figcaption{display:flex;align-items:center;justify-content:space-between;gap:15px}.top{min-height:76px}.brand{display:flex;align-items:center;gap:10px;font:600 18px/.94 var(--serif);letter-spacing:-.7px}.mark{font:italic 36px/.95 var(--serif);border:1px solid currentColor;padding:3px 6px 2px}nav{display:flex;align-items:center;gap:28px;font-size:13px;font-weight:600}.top-cta{border-bottom:1px solid var(--ink);padding:5px 0}.hero{background:radial-gradient(ellipse at 75% 50%,#463344 0%,#261f2c 64%,#201b25 100%);color:#fff4e5;padding:56px 0 51px}.hero-in{display:grid;grid-template-columns:.82fr 1.18fr;gap:5.5%;align-items:center}.over,.format small{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:2px}.hero .over{color:var(--gold)}h1,h2,h3,p,figure{margin:0}h1,h2,h3,.format strong,figcaption span:first-child{font-family:var(--serif);font-weight:400}h1{font-size:clamp(54px,6.1vw,84px);line-height:.96;letter-spacing:-.065em;margin:18px 0}h1 em{color:var(--gold);font-weight:400}.lead{font-size:16px;line-height:1.6;max-width:390px;color:#e9dfe4}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:23px}.button{display:inline-flex;align-items:center;justify-content:center;gap:16px;padding:11px 17px;border:1px solid transparent;border-radius:4px;font-weight:650;font-size:14px}.gold{background:var(--gold);color:var(--ink)}.dark{background:var(--plum);color:var(--paper)}.outline{border-color:#9c9093;background:transparent;color:var(--ink)}.sample-text,.link{background:none;border:0;padding:4px 0;text-align:left;color:inherit;text-underline-offset:4px}.sample-text{text-decoration:underline;color:#f1d9bd}.poster{border:1px solid #796675;padding:7px 7px 0;box-shadow:0 15px 38px #110c1855;background:#2b2530}.poster-hit{display:block;width:100%;position:relative;border:0;background:transparent;color:white;padding:0}.poster img{width:100%;display:block}.play{width:46px;height:46px;border:1px solid #ffecd3ba;display:grid;place-items:center;position:absolute;left:15px;bottom:15px;background:#362b3dd9;border-radius:50%;font-size:16px}.poster-hit:hover .play{background:#5d4256}figcaption{padding:9px 5px 10px}figcaption span:first-child{font-style:italic;font-size:18px}figcaption span:last-child{font-size:10px;letter-spacing:.8px;color:#e1d0ca}.formats,.studio{padding-top:42px}.section-head{margin-bottom:15px}.section-head p{font-size:13px;color:var(--muted)}h2{font-size:clamp(32px,4vw,46px);letter-spacing:-.055em;line-height:1.1}.formats-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.format{border:1px solid #cfc1b2;background:#efe2d1;color:var(--ink);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;text-align:left;border-radius:5px}.format.party{background:#e9dfdf}.format strong{display:block;font-size:30px;letter-spacing:-.04em}.format span span{color:#50494a;font-size:14px}.format b{font-size:25px;font-weight:400;align-self:flex-start}.format:hover,.format:focus-visible{border-color:#634d4e}.studio{padding-bottom:60px}.workbench{display:grid;grid-template-columns:235px 1fr;background:#fffaf4;border:1px solid var(--rule);border-radius:6px;overflow:hidden}aside{padding:25px 22px;background:#ece7de;border-right:1px solid var(--rule)}aside ol{padding:0;list-style:none;counter-reset:step}aside li{counter-increment:step;color:var(--muted);padding:8px 0}aside li:before{content:'0' counter(step);display:inline-block;margin-right:11px;font:12px monospace}aside li[aria-current]{font-weight:750;color:var(--ink)}.draft-controls{margin-top:28px;display:grid;gap:4px}.link{text-decoration:underline;font-size:13px}.work{min-width:0;padding:25px 32px}.work h3{font-size:30px;letter-spacing:-.04em;margin-bottom:14px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}label{display:block;font-size:13px;font-weight:650;margin-bottom:14px}input:not([type=checkbox]),select,textarea{display:block;width:100%;margin:5px 0 0;padding:10px 11px;border:1px solid #baafa7;border-radius:4px;background:#fffdfa;color:var(--ink);font-weight:400}textarea{resize:vertical}.help,#notice,#storage,#photo-status{font-size:13px;color:var(--muted);margin:9px 0}.help{margin-bottom:14px}#photo-preview{width:90px;height:75px;object-fit:contain;background:#eee6de}#photo-wrap{display:flex;align-items:center;gap:12px}.work .check{display:flex;gap:10px;align-items:flex-start}.check input{margin-top:4px}.beats{list-style:none;margin:14px 0;padding:0}.beats li{padding:10px 0;border-top:1px solid var(--rule);overflow-wrap:anywhere}.beats small{font:12px monospace;color:#794f3d;display:block}.quote{padding:12px;background:#efe8db;font-size:14px;margin:10px 0 15px}.work p{overflow-wrap:anywhere}dialog{width:min(760px,92vw);border:none;border-radius:5px;background:#f9f2e8;color:var(--ink);padding:18px}dialog::backdrop{background:#18131dd9}dialog video{width:100%;display:block;background:#201a25;margin-top:13px}dialog h2{font-size:28px}dialog p{font-size:13px;margin-top:10px}.player-head button{border:0;background:#e7dfd4;padding:6px 11px;border-radius:3px}footer{border-top:1px solid var(--rule);padding:18px 0;font:18px var(--serif)}footer span{font:12px var(--sans);color:var(--muted)}#print-sheet{display:none}
+@media(max-width:790px){.wrap{width:calc(100% - 40px)}.hero{padding:34px 0}.hero-in{grid-template-columns:1fr;gap:28px}.hero-copy{max-width:600px}.lead{max-width:510px}.poster{max-width:620px}.workbench{grid-template-columns:1fr}aside{border:0;border-bottom:1px solid var(--rule);padding:15px 19px}aside ol{display:flex;gap:14px;flex-wrap:wrap;margin:5px 0}.draft-controls{margin:5px 0 0;display:flex;gap:12px;flex-wrap:wrap}.work{padding:19px}.format{padding:16px}.top{min-height:65px}}
+@media(max-width:520px){.fields,.formats-grid{grid-template-columns:1fr}.wrap{width:calc(100% - 32px)}nav{gap:12px;font-size:12px}.top-cta span{display:none}.section-head{align-items:end}.section-head p{font-size:11px}.brand{font-size:16px}.work{padding:16px}.hero-copy .actions{gap:14px}.hero h1{margin-top:12px}.formats,.studio{padding-top:30px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{header,main,footer,dialog{display:none!important}#print-sheet{display:block!important;color:#111;background:white;font:12pt/1.5 Georgia}#print-sheet h1{font:28pt/1.2 Georgia;letter-spacing:0;margin-bottom:12pt}#print-sheet p{margin:6pt 0;overflow-wrap:anywhere}body{background:white}@page{margin:20mm}}
+
+
+===== tests/model.test.cjs =====
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const {makeBrief,normalize} = require("../app/model.js");
+const event={lead:"Iris",second:"Theo",origin:"Cinema queue",detail:"One ticket",ending:"Doors open"};
+test("wedding timeline is continuous and finishes on the entrance cue",()=>{
+ const brief=makeBrief(event);
+ assert.equal(brief.durationSeconds,75);
+ assert.deepEqual(brief.scenes.map(s=>[s.startSecond,s.endSecond]),[[0,20],[20,55],[55,75]]);
+ assert.deepEqual(brief.cast,["Iris","Theo"]);assert.equal(brief.indicativePrice.amount,199);
+});
+test("party keeps a single lead and creates a Greek cue",()=>{
+ const brief=makeBrief({...event,format:"party",language:"el"});
+ assert.deepEqual(brief.cast,["Iris"]);assert.equal(brief.indicativePrice.amount,79);
+ assert.equal(brief.scenes.at(-1).endSecond,60);assert.match(brief.venueCue,/πρόποση/);
+});
+test("incomplete input cannot become a brief",()=>{
+ for(const bad of [{lead:"  "},{detail:""},{second:""}]) assert.throws(()=>makeBrief({...event,...bad}));
+});
+test("saved drafts allow only intake fields and exclude media",()=>{
+ const data=normalize({...event,other:"ignored",photo:"base64",venue:"  Larnaka  "});
+ assert.equal(data.venue,"Larnaka");assert.equal(data.other,undefined);assert.equal(data.photo,undefined);
+ assert.ok(!("secondPersonPhoto" in makeBrief(event)));
+});
