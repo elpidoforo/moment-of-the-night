@@ -288,5 +288,19 @@ const server = http.createServer((req, res) => {
   return serveFile(req, res, resolve(req.url || "/"));
 });
 
+// Says at the start whether the orders can be kept (a volume that cannot be written to would lose them silently).
+function checkStorage() {
+  const folder = process.env.DATA_DIR || path.join(__dirname, "data");
+  try {
+    fs.mkdirSync(path.join(folder, "orders"), { recursive: true });
+    const probe = path.join(folder, `.probe-${process.pid}`);
+    fs.writeFileSync(probe, "ok"); fs.unlinkSync(probe);
+    console.log(`[orders] storage ready at ${folder}${process.env.DATA_DIR ? "" : " (not a volume: orders are lost at the next deployment)"}; ${orders.list().length} order(s)`);
+  } catch (error) {
+    console.error(`[orders] STORAGE NOT WRITABLE at ${folder}: ${error instanceof Error ? error.message : error}`);
+  }
+}
+
+if (require.main === module) { checkStorage(); }
 if (require.main === module) server.listen(Number(process.env.PORT) || 8080, "0.0.0.0", () => console.log(`[site] serving web/ on ${server.address().port}; change desk ${missing().length ? `waiting for ${missing().join(", ")}` : `ready (${MODEL})`}`));
 module.exports = { server, withWidget };
