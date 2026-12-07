@@ -1,5 +1,8 @@
 // The Moment of the Night on Railway.
-//  1. Serves the demo in app/ as it is (no accounts, no orders, no payment).
+//  1. The website in web/: what we sell, and "Your film", where a customer gives us the names, the photographs
+//     and the story. Orders are kept by orders.js; the customer follows theirs by a private link (film.html); the
+//     studio page (studio.html, with the studio code) is where we read them, send the script and deliver.
+//     The kit's first demo stays as it was, under /demo/ (app/).
 //  2. The change desk: a chat that floats over every page (chat/widget.js). Someone the owner trusts writes what
 //     to change; Claude rewrites the site's pages on a "draft" branch (chat/agent.js, chat/github.js); the draft is
 //     shown under /preview/ and goes live only when the owner approves it. See chat/README.md.
@@ -12,7 +15,10 @@ const crypto = require("node:crypto");
 const { runChange, editablePath } = require("./chat/agent");
 const github = require("./chat/github");
 
-const ROOT = path.join(__dirname, "app");
+const orders = require("./orders");
+
+const ROOT = path.join(__dirname, "web");
+const DEMO = path.join(__dirname, "app");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".mp4": "video/mp4", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
 const WIDGET_TAG = '<script src="/__chat/widget.js" defer></script>';
 
@@ -26,6 +32,9 @@ const missing = () => ["ANTHROPIC_API_KEY", "GITHUB_TOKEN", "CHAT_INVITE_CODE", 
 
 const same = (a, b) => { const [x, y] = [Buffer.from(String(a)), Buffer.from(String(b))]; return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const seal = (what) => crypto.createHmac("sha256", `${env("CHAT_INVITE_CODE")}|${env("CHAT_APPROVE_CODE")}`).update(what).digest("hex");
+// The studio page has its own code (STUDIO_CODE), apart from the change desk's.
+const studioSeal = () => crypto.createHmac("sha256", env("STUDIO_CODE")).update("studio").digest("hex");
+const inStudio = (req) => Boolean(env("STUDIO_CODE")) && same(cookies(req).mn_studio || "", studioSeal());
 const cookies = (req) => Object.fromEntries((req.headers.cookie || "").split(";").map((part) => part.trim().split("=")).filter((pair) => pair.length === 2));
 /** Whether this browser has given the invite code ("in") or the owner's code ("owner"). */
 const has = (req, what) => Boolean(env("CHAT_INVITE_CODE")) && same(cookies(req)[`mn_${what}`] || "", seal(what));
@@ -132,14 +141,94 @@ async function chatApi(req, res, route) {
   return send(res, 404, { error: "no-route" });
 }
 
+/* ---------- Orders: the customer's side and the studio's ---------- */
+
+function readBytes(req, limit) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const parts = [];
+    req.on("data", (part) => { size += part.length; if (size > limit) { reject(new Error("too large")); req.resume(); } else parts.push(part); });
+    req.on("end", () => resolve(Buffer.concat(parts)));
+    req.on("error", reject);
+  });
+}
+// A stranger cannot fill the disk: a few new orders an hour from one address.
+const newOrders = new Map();
+function mayOrder(req) {
+  const from = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+  const times = (newOrders.get(from) || []).filter((at) => Date.now() - at < 3600_000);
+  if (times.length >= 6) return false;
+  newOrders.set(from, [...times, Date.now()]);
+  return true;
+}
+const studioView = (order) => ({ ...order, token: undefined, link: `/film.html?o=${order.id}&t=${order.token}` });
+
+async function ordersApi(req, res, parts, query) {
+  // What the pages need to know about the site itself.
+  if (parts[0] === "site" && req.method === "GET") return send(res, 200, { contact: env("CONTACT_LINE"), studio: Boolean(env("STUDIO_CODE")) });
+
+  if (parts[0] === "orders") {
+    if (parts.length === 1 && req.method === "POST") {
+      if (!mayOrder(req)) return send(res, 429, { error: "limit" });
+      const made = orders.create(await readBody(req).catch(() => null));
+      if (!made.ok) return send(res, 400, { error: "fields", fields: made.errors });
+      console.log(`[orders] new order ${made.order.id}`);
+      return send(res, 201, { id: made.order.id, token: made.order.token });
+    }
+    // Everything else about an order needs its own token.
+    const order = orders.getWithToken(parts[1], query.get("t") || "");
+    if (!order) return send(res, 404, { error: "no-order" });
+    if (parts.length === 2 && req.method === "GET") return send(res, 200, orders.customerView(order));
+    if (parts[2] === "photos" && req.method === "PUT") {
+      const bytes = await readBytes(req, orders.MAX_PHOTO).catch(() => null);
+      if (!bytes) return send(res, 413, { error: "size" });
+      const added = orders.addPhoto(order, Number(query.get("person")), bytes);
+      return send(res, added.ok ? 201 : 400, added.ok ? { ok: true, photos: orders.customerView(order).photos } : { error: added.error });
+    }
+    if ((parts[2] === "approve" || parts[2] === "change") && req.method === "POST") {
+      const body = await readBody(req).catch(() => ({}));
+      const done = parts[2] === "approve" ? orders.approve(order, body.version) : orders.requestChange(order, body.version, body.text);
+      return send(res, done.ok ? 200 : done.error === "stale" ? 409 : 400, done.ok ? orders.customerView(done.order) : { error: done.error });
+    }
+    return send(res, 404, { error: "no-route" });
+  }
+
+  if (parts[0] === "studio") {
+    if (!env("STUDIO_CODE")) return send(res, 503, { error: "not-configured" });
+    if (parts[1] === "enter" && req.method === "POST") {
+      const body = await readBody(req).catch(() => ({}));
+      if (!same(body.code || "", env("STUDIO_CODE"))) return send(res, 403, { error: "wrong-code" });
+      res.setHeader("set-cookie", `mn_studio=${studioSeal()}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${14 * 86400}`);
+      return send(res, 200, { ok: true });
+    }
+    if (!inStudio(req)) return send(res, 401, { error: "enter-first" });
+    if (parts[1] !== "orders") return send(res, 404, { error: "no-route" });
+    if (parts.length === 2 && req.method === "GET") return send(res, 200, { orders: orders.list().map((order) => ({ id: order.id, state: order.state, created: order.created, people: order.people, event: order.event, photos: order.photos.length, scripts: order.scripts.length })) });
+    const order = orders.get(parts[2]);
+    if (!order) return send(res, 404, { error: "no-order" });
+    if (parts.length === 3 && req.method === "GET") return send(res, 200, studioView(order));
+    if (parts[3] === "photo" && req.method === "GET") {
+      const photo = orders.photoPath(order, parts[4] || "");
+      if (!photo) return send(res, 404, { error: "no-photo" });
+      res.writeHead(200, { "content-type": photo.type, "cache-control": "private, no-store", "x-content-type-options": "nosniff", "content-disposition": `inline; filename="${parts[4]}"` });
+      return void fs.createReadStream(photo.path).pipe(res);
+    }
+    if (req.method === "POST" && (parts[3] === "script" || parts[3] === "state")) {
+      const body = await readBody(req).catch(() => ({}));
+      const done = parts[3] === "script" ? orders.addScript(order, body) : orders.setState(order, body);
+      return send(res, done.ok ? 200 : 400, done.ok ? studioView(done.order) : { error: done.error });
+    }
+  }
+  return send(res, 404, { error: "no-route" });
+}
+
 /* ---------- The pages ---------- */
 
-function resolve(urlPath) {
+function resolve(urlPath, root = ROOT) {
   let decoded;
   try { decoded = decodeURIComponent(urlPath.split("?")[0]); } catch { return null; }
-  const file = path.normalize(path.join(ROOT, decoded === "/" || decoded === "" ? "index.html" : decoded));
-  // Nothing outside app/ is ever served.
-  return file === ROOT || file.startsWith(ROOT + path.sep) ? file : null;
+  const file = path.normalize(path.join(root, decoded === "/" || decoded === "" ? "index.html" : decoded));
+  // Nothing outside the folder is ever served.
+  return file === root || file.startsWith(root + path.sep) ? file : null;
 }
 const withWidget = (html) => (html.includes("</body>") ? html.replace("</body>", `${WIDGET_TAG}</body>`) : html + WIDGET_TAG);
 
@@ -172,7 +261,7 @@ async function servePreview(req, res, rest) {
   if (!has(req, "in")) { res.writeHead(302, { location: "/" }); return void res.end(); }
   const file = resolve(rest || "/");
   if (!file) { res.writeHead(404); return void res.end("Not found"); }
-  const relative = `app/${path.relative(ROOT, file).split(path.sep).join("/")}`;
+  const relative = `web/${path.relative(ROOT, file).split(path.sep).join("/")}`;
   if (editablePath(relative) && !missing().length) {
     const draft = (await github.branchSha(github.DRAFT).catch(() => null)) ? await github.readFile(relative, github.DRAFT).catch(() => null) : null;
     if (draft) {
@@ -188,12 +277,16 @@ async function servePreview(req, res, rest) {
 const server = http.createServer((req, res) => {
   const url = (req.url || "/").split("?")[0];
   if (url === "/healthz") { res.writeHead(200, { "content-type": "text/plain" }); return void res.end("ok"); }
+  if (url.startsWith("/api/") && !url.startsWith("/api/chat/")) return void ordersApi(req, res, url.slice(5).split("/").filter(Boolean), new URL(req.url, "http://x").searchParams).catch((error) => { console.warn("[orders]", error instanceof Error ? error.message : error); if (!res.headersSent) send(res, 500, { error: "server" }); });
   if (url.startsWith("/api/chat/")) return void chatApi(req, res, url.slice("/api/chat/".length)).catch((error) => { console.warn("[chat]", error instanceof Error ? error.message : error); if (!res.headersSent) send(res, 500, { error: "server" }); });
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return void res.end(); }
   if (url === "/__chat/widget.js") return serveFile(req, res, path.join(__dirname, "chat", "widget.js"));
   if (url === "/preview" || url.startsWith("/preview/")) return void servePreview(req, res, url.slice("/preview".length)).catch(() => { if (!res.headersSent) { res.writeHead(500); res.end("Preview unavailable"); } });
+  // The kit's first demo, as it was.
+  if (url === "/demo") { res.writeHead(302, { location: "/demo/" }); return void res.end(); }
+  if (url.startsWith("/demo/")) return serveFile(req, res, resolve(url.slice("/demo".length), DEMO));
   return serveFile(req, res, resolve(req.url || "/"));
 });
 
-if (require.main === module) server.listen(Number(process.env.PORT) || 8080, "0.0.0.0", () => console.log(`[demo] serving app/ on ${server.address().port}; change desk ${missing().length ? `waiting for ${missing().join(", ")}` : `ready (${MODEL})`}`));
+if (require.main === module) server.listen(Number(process.env.PORT) || 8080, "0.0.0.0", () => console.log(`[site] serving web/ on ${server.address().port}; change desk ${missing().length ? `waiting for ${missing().join(", ")}` : `ready (${MODEL})`}`));
 module.exports = { server, withWidget };

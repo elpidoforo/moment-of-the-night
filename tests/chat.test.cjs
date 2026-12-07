@@ -11,7 +11,7 @@ process.env.CHAT_APPROVE_CODE = "owner-for-tests";
 const { runChange, editablePath } = require("../chat/agent");
 
 // A pretend GitHub: branches of files, kept in memory.
-const branches = { main: { "app/index.html": "<html><body><h1>Toast €79</h1></body></html>", "app/studio.css": "body{}", "server.js": "secret" } };
+const branches = { main: { "web/index.html": "<html><body><h1>Toast €79</h1></body></html>", "web/studio.css": "body{}", "server.js": "secret" } };
 const json = (body, status = 200) => new Response(status === 204 ? null : JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 let modelSteps = [];
 const realFetch = globalThis.fetch;
@@ -41,25 +41,25 @@ globalThis.fetch = async (url, init = {}) => {
 };
 
 test("only the site's own text pages can be touched", () => {
-  for (const good of ["app/index.html", "app/studio.css", "app/pages/about.html"]) assert.equal(editablePath(good), true, good);
-  for (const bad of ["server.js", "app/../server.js", "chat/widget.js", "app/assets/cinema-excerpt.mp4", "/app/index.html", "app/.env", ".env", "app//x.js", 7, null]) assert.equal(editablePath(bad), false, String(bad));
+  for (const good of ["web/index.html", "web/studio.css", "web/pages/about.html"]) assert.equal(editablePath(good), true, good);
+  for (const bad of ["server.js", "web/../server.js", "chat/widget.js", "web/assets/cinema-excerpt.mp4", "/web/index.html", "web/.env", ".env", "web//x.js", 7, null]) assert.equal(editablePath(bad), false, String(bad));
 });
 
 test("a request reads, rewrites and reports; refused paths change nothing", async () => {
-  const files = { list: async () => [{ path: "app/index.html", size: 10 }, { path: "server.js", size: 5 }], read: async (file) => (file === "app/index.html" ? "<h1>Toast €79</h1>" : null) };
+  const files = { list: async () => [{ path: "web/index.html", size: 10 }, { path: "server.js", size: 5 }], read: async (file) => (file === "web/index.html" ? "<h1>Toast €79</h1>" : null) };
   const steps = [
     (request) => { assert.equal(request.messages.at(-1).content, "Make the Toast €89"); return { stop_reason: "tool_use", content: [{ type: "tool_use", id: "a", name: "list_files", input: {} }, { type: "tool_use", id: "b", name: "read_file", input: { path: "server.js" } }] }; },
     (request) => {
       const results = request.messages.at(-1).content;
-      assert.deepEqual(JSON.parse(results[0].content), [{ path: "app/index.html", size: 10 }]);
+      assert.deepEqual(JSON.parse(results[0].content), [{ path: "web/index.html", size: 10 }]);
       assert.match(results[1].content, /^Refused/);
-      return { stop_reason: "tool_use", content: [{ type: "tool_use", id: "c", name: "write_file", input: { path: "app/index.html", content: "<h1>Toast €89</h1>" } }, { type: "tool_use", id: "d", name: "write_file", input: { path: "server.js", content: "x" } }] };
+      return { stop_reason: "tool_use", content: [{ type: "tool_use", id: "c", name: "write_file", input: { path: "web/index.html", content: "<h1>Toast €89</h1>" } }, { type: "tool_use", id: "d", name: "write_file", input: { path: "server.js", content: "x" } }] };
     },
     () => ({ stop_reason: "end_turn", content: [{ type: "text", text: "The Toast is now €89 in the preview." }] }),
   ];
   const result = await runChange({ message: "Make the Toast €89", history: [{ role: "assistant", text: "stray" }], files, callModel: async (request) => steps.shift()(request) });
   assert.equal(result.reply, "The Toast is now €89 in the preview.");
-  assert.deepEqual([...result.writes], [["app/index.html", "<h1>Toast €89</h1>"]]);
+  assert.deepEqual([...result.writes], [["web/index.html", "<h1>Toast €89</h1>"]]);
 });
 
 test("the whole desk: invite code, request, draft, preview, owner's approval", async () => {
@@ -85,27 +85,27 @@ test("the whole desk: invite code, request, draft, preview, owner's approval", a
 
     // A request changes the page on the draft, not on the live site.
     modelSteps = [
-      () => ({ stop_reason: "tool_use", content: [{ type: "tool_use", id: "a", name: "read_file", input: { path: "app/index.html" } }] }),
-      (request) => { assert.match(request.messages.at(-1).content[0].content, /Toast €79/); return { stop_reason: "tool_use", content: [{ type: "tool_use", id: "b", name: "write_file", input: { path: "app/index.html", content: "<html><body><h1>Toast €89</h1></body></html>" } }] }; },
+      () => ({ stop_reason: "tool_use", content: [{ type: "tool_use", id: "a", name: "read_file", input: { path: "web/index.html" } }] }),
+      (request) => { assert.match(request.messages.at(-1).content[0].content, /Toast €79/); return { stop_reason: "tool_use", content: [{ type: "tool_use", id: "b", name: "write_file", input: { path: "web/index.html", content: "<html><body><h1>Toast €89</h1></body></html>" } }] }; },
       () => ({ stop_reason: "end_turn", content: [{ type: "text", text: "Ready in the preview." }] }),
     ];
     const sent = await call("/api/chat/send", { message: "Make the Toast €89", history: [] });
     assert.equal(sent.status, 202);
     let job;
     for (let tries = 0; tries < 50 && (!job || job.data.state === "working"); tries += 1) { await new Promise((resolve) => setTimeout(resolve, 20)); job = await call(`/api/chat/job?id=${sent.data.id}`); }
-    assert.deepEqual(job.data, { state: "done", reply: "Ready in the preview.", changed: ["app/index.html"] });
-    assert.match(branches.main["app/index.html"], /€79/);
-    assert.match(branches.draft["app/index.html"], /€89/);
-    assert.deepEqual((await call("/api/chat/status")).data.draft, { files: [{ path: "app/index.html", status: "modified" }], commits: 1 });
+    assert.deepEqual(job.data, { state: "done", reply: "Ready in the preview.", changed: ["web/index.html"] });
+    assert.match(branches.main["web/index.html"], /€79/);
+    assert.match(branches.draft["web/index.html"], /€89/);
+    assert.deepEqual((await call("/api/chat/status")).data.draft, { files: [{ path: "web/index.html", status: "modified" }], commits: 1 });
     const preview = await call("/preview/");
     assert.match(preview.data, /Toast €89/);
     assert.match(preview.data, /__chat\/widget\.js/);
 
     // Only the owner's code makes it live.
     assert.equal((await call("/api/chat/approve", { code: "invite-for-tests" })).status, 403);
-    assert.match(branches.main["app/index.html"], /€79/);
+    assert.match(branches.main["web/index.html"], /€79/);
     assert.deepEqual((await call("/api/chat/approve", { code: "owner-for-tests" })).data, { ok: true, result: "merged" });
-    assert.match(branches.main["app/index.html"], /€89/);
+    assert.match(branches.main["web/index.html"], /€89/);
     assert.equal(branches.draft, undefined);
     assert.equal((await call("/api/chat/status")).data.draft, null);
   } finally {

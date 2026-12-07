@@ -3,6 +3,6 @@
   "private": true,
   "version": "0.1.0",
   "description": "The Moment of the Night: the demo, served as it is",
-  "scripts": { "start": "node server.js", "test": "node --test tests/model.test.cjs tests/chat.test.cjs" },
+  "scripts": { "start": "node server.js", "test": "node --test tests/model.test.cjs tests/chat.test.cjs tests/orders.test.cjs" },
   "engines": { "node": ">=20" }
 }

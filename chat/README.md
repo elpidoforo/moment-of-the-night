@@ -4,9 +4,15 @@ A chat that floats over every page of the site. Someone you trust writes what to
 rewrites the site's pages on a draft; the draft is shown under `/preview/`; it goes live only when the owner
 approves it.
 
+## Who sees it
+
+Nobody, until the site is opened once with `?desk=1` at the end of the address (for example
+`https://…/?desk=1`). That phone or computer then shows the chat button on every page; `?desk=0` hides it again.
+Customers who open the site normally never see it.
+
 ## What it can change
 
-Only the site's own text pages: `.html`, `.css`, `.js`, `.json`, `.svg` and `.txt` files under `app/`. It cannot
+Only the site's own text pages: `.html`, `.css`, `.js`, `.json`, `.svg` and `.txt` files under `web/`. It cannot
 touch the server, the chat itself, the briefs, pictures or video, and it cannot see any key.
 
 ## Switching it on (Railway → the `web` service → Variables)

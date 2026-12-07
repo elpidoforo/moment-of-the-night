@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a0d">
+<meta name="robots" content="noindex">
+<title>Studio · The Moment of the Night</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="/" aria-label="The Moment of the Night, home">the moment<br>of the <span>night</span></a>
+  <nav class="menu" aria-label="Main"><a href="studio.html">All orders</a></nav>
+</div></header>
+
+<main class="page"><div class="narrow" style="width:min(900px,100% - 40px)">
+  <p class="eyebrow">Studio · our side</p>
+  <h2 id="title">Orders</h2>
+  <p class="error" id="error" role="alert" hidden></p>
+
+  <form id="gate" hidden style="margin-top:22px;max-width:420px">
+    <div class="field"><label for="code">Studio code</label><input id="code" type="password" autocomplete="off"></div>
+    <button class="btn small" type="submit">Enter</button>
+  </form>
+  <p class="notice" id="off" hidden>The studio is not switched on yet: add the variable STUDIO_CODE in Railway.</p>
+
+  <div id="list" hidden style="margin-top:22px"><div class="scroll"><table><thead><tr><th>Couple</th><th>Wedding</th><th>Step</th><th>Photos</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><p class="help" id="none" hidden style="margin-top:14px">No orders yet.</p></div>
+
+  <div id="one" hidden style="margin-top:22px">
+    <p><span class="badge go" id="state"></span> <span class="help" id="when"></span></p>
+    <div class="notice"><b>Their private page</b> <span class="help">(send it to them if they lost it)</span><br><a id="link" href="#" style="word-break:break-all"></a></div>
+    <h3 style="margin:22px 0 10px">Brief</h3>
+    <div class="scroll"><table><tbody id="brief"></tbody></table></div>
+    <h3 style="margin:22px 0 10px">Photos</h3>
+    <div id="photos"></div>
+    <h3 style="margin:22px 0 10px">Script</h3>
+    <div id="changes"></div>
+    <div id="scripts"></div>
+    <form id="scriptForm" style="margin-top:14px">
+      <div class="field"><label for="text">New script version</label><textarea id="text" maxlength="8000" style="min-height:220px" placeholder="Beat 1 (0:00) …&#10;Beat 2 (0:25) …&#10;Beat 3 (0:55) … Last frame: the doors. Cue for the entrance."></textarea></div>
+      <div class="field"><label for="snote">Note to the couple <span class="soft">(optional)</span></label><input id="snote" type="text" maxlength="600"></div>
+      <button class="btn small" type="submit">Send this version to the couple</button>
+    </form>
+    <h3 style="margin:26px 0 10px">Production and delivery</h3>
+    <p class="help" id="needApproval">The couple has to approve the script first.</p>
+    <div id="prod" hidden>
+      <button class="btn small ghost" type="button" id="start">Mark: we are making the film</button>
+      <form id="deliverForm" style="margin-top:16px">
+        <div class="field"><label for="film">Link to the finished film</label><input id="film" type="url" placeholder="https://…"><small>A private link to the MP4 (for example a shared drive link).</small></div>
+        <div class="field"><label for="cue">Cue for the DJ</label><textarea id="cue" maxlength="800" style="min-height:90px" placeholder="Length 1:08. Start with sound at full. Last frame: the doors (hold 2 seconds). Open the doors on the final drum hit."></textarea></div>
+        <button class="btn small" type="submit">Deliver the film</button>
+      </form>
+    </div>
+    <h3 style="margin:26px 0 10px">What happened</h3>
+    <ul class="help" id="log"></ul>
+  </div>
+</div></main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, attrs = {}) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value); return node; };
+const api = (path, body) => fetch(`/api/studio${path}`, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined);
+const WORDS = { received: "New: write the script", "script-review": "Waiting for their approval", "changes-requested": "They asked for a change", approved: "Approved: make the film", production: "In production", delivered: "Delivered" };
+const STYLE = { spy: "Spy thriller", comedy: "Rom-com", fantasy: "Fantasy", adventure: "Adventure", romantic: "Romantic", surprise: "Surprise us" };
+const when = (iso) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const open = new URLSearchParams(location.search).get("o");
+function fail(message) { $("error").textContent = message; $("error").hidden = false; }
+
+async function start() {
+  $("error").hidden = true;
+  const response = await api(open ? `/orders/${open}` : "/orders").catch(() => null);
+  if (!response) return fail("The studio can't be reached.");
+  if (response.status === 503) { $("off").hidden = false; return; }
+  if (response.status === 401) { $("gate").hidden = false; return; }
+  if (!response.ok) return fail("This order was not found.");
+  $("gate").hidden = true;
+  const data = await response.json();
+  return open ? one(data) : list(data.orders);
+}
+$("gate").addEventListener("submit", async (event) => { event.preventDefault(); const response = await api("/enter", { code: $("code").value }); if (response.ok) start(); else fail("That code is not right."); });
+
+function list(orders) {
+  $("list").hidden = false; $("none").hidden = orders.length > 0;
+  $("rows").replaceChildren(...orders.map((order) => {
+    const row = el("tr");
+    const go = el("td"); go.append(el("a", "Open", { href: `studio.html?o=${order.id}`, class: "btn small ghost" }));
+    row.append(el("td", `${order.people[0].name} & ${order.people[1].name}`), el("td", [order.event.date, order.event.venue].filter(Boolean).join(" · ") || "–"), el("td", WORDS[order.state]), el("td", String(order.photos)), go);
+    return row;
+  }));
+}
+
+function one(order) {
+  $("one").hidden = false;
+  $("title").textContent = `${order.people[0].name} & ${order.people[1].name}`;
+  $("state").textContent = WORDS[order.state]; $("when").textContent = `received ${when(order.created)}`;
+  const link = location.origin + order.link; $("link").textContent = link; $("link").href = link;
+  const rows = [
+    ["Names", order.people.map((person) => person.name + (person.say ? ` (said: ${person.say})` : "")).join(" & ")],
+    ["Wedding", [order.event.date, order.event.venue].filter(Boolean).join(" · ") || "not given"],
+    ["Film language", order.event.language === "el" ? "Greek" : "English"], ["Style", STYLE[order.story.style]],
+    ["How it began", order.story.began], ["What friends recognize", order.story.detail], ["Lead into the entrance", order.story.ending], ["Leave out", order.story.avoid || "–"],
+    ["Contact", [order.contact.name, order.contact.email, order.contact.phone, `(${order.contact.role})`].filter(Boolean).join(" · ")],
+    ["Agreed", `Both adults and both agree, ticked ${when(order.consent.at)}`],
+  ];
+  $("brief").replaceChildren(...rows.map(([name, value]) => { const row = el("tr"); const cell = el("td", value); cell.style.whiteSpace = "pre-wrap"; row.append(el("th", name), cell); return row; }));
+  $("photos").replaceChildren(...[0, 1].map((person) => {
+    const box = el("div"); box.append(el("p", `${order.people[person].name}: ${order.photos.filter((photo) => photo.person === person).length} photo(s)`, { class: "help" }));
+    const thumbs = el("div", undefined, { class: "thumbs" });
+    for (const photo of order.photos.filter((item) => item.person === person)) { const a = el("a", undefined, { href: `/api/studio/orders/${order.id}/photo/${photo.file}`, target: "_blank", rel: "noopener" }); const img = el("img", undefined, { src: a.getAttribute("href"), alt: `Photo of ${order.people[person].name}` }); img.onerror = () => { a.textContent = photo.file; }; a.append(img); thumbs.append(a); }
+    box.append(thumbs); return box;
+  }));
+  $("changes").replaceChildren(...order.changes.map((change) => el("p", `Change asked on version ${change.version} (${when(change.at)}): ${change.text}`, { class: "notice" })));
+  $("scripts").replaceChildren(...order.scripts.slice().reverse().map((script) => { const box = el("div"); box.style.marginBottom = "12px"; const head = el("p", `Version ${script.version} · sent ${when(script.at)}${order.approval && order.approval.version === script.version ? " · APPROVED" : ""}`, { class: "help" }); const body = el("div", script.text, { class: "script" }); box.append(head, body); return box; }));
+  $("needApproval").hidden = Boolean(order.approval); $("prod").hidden = !order.approval;
+  $("log").replaceChildren(...order.log.map((entry) => el("li", `${when(entry.at)}: ${entry.what}`)));
+  const post = async (path, body) => { const response = await api(`/orders/${order.id}${path}`, body); if (response.ok) { $("text").value = ""; $("snote").value = ""; one(await response.json()); } else { const data = await response.json().catch(() => ({})); fail(data.error === "text" ? "The script is too short." : data.error === "link" ? "The film link must start with https://" : "That did not work."); } };
+  $("scriptForm").onsubmit = (event) => { event.preventDefault(); post("/script", { text: $("text").value, note: $("snote").value }); };
+  $("start").onclick = () => post("/state", { state: "production" });
+  $("deliverForm").onsubmit = (event) => { event.preventDefault(); post("/state", { state: "delivered", link: $("film").value, cue: $("cue").value }); };
+}
+start();
+</script>
+</body>
+</html>

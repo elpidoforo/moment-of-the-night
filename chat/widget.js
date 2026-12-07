@@ -6,6 +6,12 @@
 (() => {
   if (window.__changeDesk) return;
   window.__changeDesk = true;
+  // Customers never see the desk: it shows only on a phone or computer where the site was once opened with
+  // "?desk=1" (and "?desk=0" hides it again), and on the preview pages.
+  try { const asked = new URLSearchParams(location.search).get("desk"); if (asked !== null) localStorage.setItem("changeDesk.on", asked === "0" ? "" : "1"); } catch { /* no storage */ }
+  let shown = location.pathname === "/preview" || location.pathname.startsWith("/preview/");
+  try { shown = shown || localStorage.getItem("changeDesk.on") === "1"; } catch { /* no storage */ }
+  if (!shown) return;
 
   const api = async (route, body) => {
     const response = await fetch(`/api/chat/${route}`, body === undefined ? { credentials: "same-origin" } : { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -110,7 +116,7 @@
     const draft = status.draft;
     if (draft && draft.files.length) {
       const bar = el("div", { class: "draft" });
-      bar.append(el("div", {}, `A draft is waiting: ${draft.files.length} file${draft.files.length === 1 ? "" : "s"} changed (${draft.files.map((file) => file.path.replace(/^app\//, "")).join(", ")}).`));
+      bar.append(el("div", {}, `A draft is waiting: ${draft.files.length} file${draft.files.length === 1 ? "" : "s"} changed (${draft.files.map((file) => file.path.replace(/^web\//, "")).join(", ")}).`));
       const row = el("div", { class: "row" });
       const view = el("a", { class: "btn", href: inPreview ? "/" : "/preview/" }, inPreview ? "Back to the live site" : "Open the preview");
       const live = el("button", { class: "btn go", type: "button", disabled: busy }, "Make it live");

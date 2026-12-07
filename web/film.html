@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a0d">
+<meta name="robots" content="noindex">
+<title>Our film · The Moment of the Night</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="/" aria-label="The Moment of the Night, home">the moment<br>of the <span>night</span></a>
+  <nav class="menu" aria-label="Main"><a href="/">Home</a></nav>
+</div></header>
+
+<main class="page"><div class="narrow">
+  <p class="eyebrow">Your film page</p>
+  <h2 id="names">Loading…</h2>
+  <p class="soft" id="event" style="margin-top:10px"></p>
+  <p class="error" id="error" role="alert" hidden></p>
+
+  <div id="body" hidden>
+    <ol class="track" id="track"></ol>
+
+    <section id="scriptBox" hidden>
+      <h3 style="margin-bottom:10px">Your script <span class="badge" id="version"></span></h3>
+      <p class="help" id="note" style="margin-bottom:10px"></p>
+      <div class="script" id="script"></div>
+      <div id="decide" hidden>
+        <div class="row" style="margin-top:16px"><button class="btn" id="approve" type="button">We approve this script</button><button class="btn ghost" id="askChange" type="button">Ask for a change</button></div>
+        <form id="changeForm" hidden style="margin-top:16px">
+          <div class="field"><label for="change">What should change?</label><textarea id="change" maxlength="1500"></textarea><small>One change is included in your film.</small></div>
+          <button class="btn small" type="submit">Send to the studio</button>
+        </form>
+      </div>
+      <p class="notice" id="approvedNote" hidden></p>
+    </section>
+
+    <section id="deliveryBox" hidden style="margin-top:26px">
+      <h3 style="margin-bottom:10px">Your film is ready</h3>
+      <a class="btn" id="filmLink" href="#" rel="noopener">Open the film</a>
+      <div class="notice" id="cueBox" hidden><b>Cue for your DJ or planner</b><div class="script" id="cue" style="margin-top:8px"></div><button class="btn small ghost" type="button" style="margin-top:12px" onclick="window.print()">Print the cue</button></div>
+    </section>
+
+    <div class="notice" style="margin-top:26px"><b>Photos</b><br><span class="help" id="photoCount"></span><br><a class="btn small ghost" id="addPhotos" href="#" style="margin-top:10px">Add photos</a></div>
+    <p class="help" id="contact"></p>
+  </div>
+</div></main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+const [id, token] = [query.get("o"), query.get("t")];
+const api = (path, body) => fetch(`/api/orders/${id}${path}?t=${token}`, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined);
+const STEPS = [["received", "We have your story"], ["script-review", "Your script is ready to read"], ["approved", "Script approved"], ["production", "We are making your film"], ["delivered", "Your film is ready"]];
+const day = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+let view = null;
+
+function fail(message) { $("error").textContent = message; $("error").hidden = false; }
+function draw() {
+  $("names").textContent = `${view.people[0].name} & ${view.people[1].name}`;
+  $("event").textContent = [view.event.date ? `Wedding on ${day(`${view.event.date}T12:00:00`)}` : "", view.event.venue, view.event.language === "el" ? "Film in Greek" : "Film in English"].filter(Boolean).join(" · ");
+  // "Changes asked" sits at the script step: we are writing again.
+  const at = STEPS.findIndex(([state]) => state === (view.state === "changes-requested" ? "script-review" : view.state));
+  $("track").replaceChildren(...STEPS.map(([state, words], index) => {
+    const item = document.createElement("li");
+    item.className = index < at || view.state === "delivered" ? "done" : index === at ? "now" : "";
+    item.textContent = state === "script-review" && view.state === "received" ? "We write your script" : state === "script-review" && view.state === "changes-requested" ? "We are rewriting your script" : words;
+    return item;
+  }));
+  const script = view.script;
+  $("scriptBox").hidden = !script;
+  if (script) {
+    $("version").textContent = `version ${script.version}`;
+    $("note").textContent = script.note || "";
+    $("script").textContent = script.text;
+    $("decide").hidden = view.state !== "script-review";
+    const approved = view.approval && view.approval.version === script.version;
+    $("approvedNote").hidden = !(approved || view.state === "changes-requested");
+    $("approvedNote").textContent = approved ? `You approved this script on ${day(view.approval.at)}.` : "We have your change and are rewriting the script. You will see the new version here.";
+  }
+  $("deliveryBox").hidden = !view.delivery;
+  if (view.delivery) { $("filmLink").href = view.delivery.link; $("cueBox").hidden = !view.delivery.cue; $("cue").textContent = view.delivery.cue || ""; }
+  $("photoCount").textContent = `${view.people[0].name}: ${view.photos[0]} · ${view.people[1].name}: ${view.photos[1]}`;
+  $("addPhotos").href = `start.html?o=${id}&t=${token}`;
+  $("body").hidden = false;
+}
+async function load() {
+  if (!id || !token) return fail("This page needs your private link. Open the link you saved when you sent your story.");
+  const response = await api("").catch(() => null);
+  if (!response || !response.ok) { $("names").textContent = "We can't find this film"; return fail("Check that you opened the whole private link."); }
+  view = await response.json(); draw();
+}
+async function act(path, body) {
+  const response = await api(path, body).catch(() => null);
+  if (response && response.ok) { view = await response.json(); $("changeForm").hidden = true; return draw(); }
+  if (response && response.status === 409) { fail("There is a newer version of your script. We have loaded it for you."); return load(); }
+  fail("That did not work. Please try again.");
+}
+$("approve").onclick = () => act("/approve", { version: view.script.version });
+$("askChange").onclick = () => { $("changeForm").hidden = false; $("change").focus(); };
+$("changeForm").addEventListener("submit", (event) => { event.preventDefault(); if ($("change").value.trim().length >= 5) act("/change", { version: view.script.version, text: $("change").value }); });
+fetch("/api/site").then((response) => response.json()).then((site) => { if (site.contact) $("contact").textContent = `Questions? ${site.contact}`; }).catch(() => {});
+load();
+</script>
+</body>
+</html>

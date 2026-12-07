@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a0d">
+<title>Your film · The Moment of the Night</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="/" aria-label="The Moment of the Night, home">the moment<br>of the <span>night</span></a>
+  <nav class="menu" aria-label="Main"><a href="/">Home</a><a class="cta" href="start.html" aria-current="page">Your film</a></nav>
+</div></header>
+
+<main class="page"><div class="narrow">
+  <p class="eyebrow">Your film</p>
+  <h2 id="title" tabindex="-1">Let's make your film.</h2>
+  <div class="steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+  <p class="error" id="error" role="alert" hidden></p>
+
+  <!-- 1. The two of you -->
+  <form id="s1" novalidate>
+    <h3 style="margin-bottom:16px">1. The two of you</h3>
+    <div class="two">
+      <div class="field"><label for="n1">First name</label><input id="n1" type="text" maxlength="60" autocomplete="off" required></div>
+      <div class="field"><label for="n2">Partner's first name</label><input id="n2" type="text" maxlength="60" autocomplete="off" required></div>
+    </div>
+    <div class="two">
+      <div class="field"><label for="p1">How is it said? <span class="soft">(optional)</span></label><input id="p1" type="text" maxlength="80" placeholder="e.g. e-LEH-nee"></div>
+      <div class="field"><label for="p2">How is it said? <span class="soft">(optional)</span></label><input id="p2" type="text" maxlength="80"></div>
+    </div>
+    <div class="two">
+      <div class="field"><label for="date">Wedding date</label><input id="date" type="date"></div>
+      <div class="field"><label for="venue">Venue or town</label><input id="venue" type="text" maxlength="120"></div>
+    </div>
+    <div class="field"><span class="label" id="langLabel">Language of the film</span>
+      <div class="chips" role="radiogroup" aria-labelledby="langLabel">
+        <label><input type="radio" name="language" value="en" checked><span>English</span></label>
+        <label><input type="radio" name="language" value="el"><span>Greek</span></label>
+      </div>
+    </div>
+    <h3 style="margin:26px 0 16px">How we reach you</h3>
+    <div class="field"><label for="cname">Your name</label><input id="cname" type="text" maxlength="80" autocomplete="name"></div>
+    <div class="two">
+      <div class="field"><label for="email">Email</label><input id="email" type="email" maxlength="120" autocomplete="email" required></div>
+      <div class="field"><label for="phone">Phone <span class="soft">(optional)</span></label><input id="phone" type="tel" maxlength="30" autocomplete="tel"></div>
+    </div>
+    <div class="field"><span class="label" id="roleLabel">You are</span>
+      <div class="chips" role="radiogroup" aria-labelledby="roleLabel">
+        <label><input type="radio" name="role" value="couple" checked><span>One of the couple</span></label>
+        <label><input type="radio" name="role" value="family"><span>Family or friend</span></label>
+        <label><input type="radio" name="role" value="planner"><span>Wedding planner</span></label>
+      </div>
+    </div>
+    <button class="btn" type="submit">Next: your story</button>
+  </form>
+
+  <!-- 2. The story -->
+  <form id="s2" hidden novalidate>
+    <h3 style="margin-bottom:6px">2. Your story</h3>
+    <p class="help" style="margin-bottom:18px">A few sentences each is enough. Write in any language; we write the script in the film's language.</p>
+    <div class="field"><label for="began">How did it begin?</label><textarea id="began" maxlength="900" placeholder="Where you met, who made the first move, what happened"></textarea></div>
+    <div class="field"><label for="detail">What would your friends recognize straight away?</label><textarea id="detail" maxlength="900" placeholder="A place, a habit, a running joke, something only your people know"></textarea></div>
+    <div class="field"><label for="ending">How should the film lead into your entrance?</label><textarea id="ending" maxlength="900" placeholder="The last thing we see before the doors open"></textarea></div>
+    <div class="field"><span class="label" id="styleLabel">Style</span>
+      <div class="chips" role="radiogroup" aria-labelledby="styleLabel">
+        <label><input type="radio" name="style" value="spy"><span>Spy thriller</span></label>
+        <label><input type="radio" name="style" value="comedy"><span>Rom-com</span></label>
+        <label><input type="radio" name="style" value="fantasy"><span>Fantasy</span></label>
+        <label><input type="radio" name="style" value="adventure"><span>Adventure</span></label>
+        <label><input type="radio" name="style" value="romantic"><span>Romantic</span></label>
+        <label><input type="radio" name="style" value="surprise" checked><span>Surprise us</span></label>
+      </div>
+    </div>
+    <div class="field"><label for="avoid">Anything to leave out? <span class="soft">(optional)</span></label><textarea id="avoid" maxlength="400" style="min-height:70px" placeholder="Topics, people or jokes we should stay away from"></textarea></div>
+    <div class="row"><button class="btn ghost" type="button" id="back1">Back</button><button class="btn" type="submit">Next: check and send</button></div>
+  </form>
+
+  <!-- 3. Agree and send -->
+  <form id="s3" hidden novalidate>
+    <h3 style="margin-bottom:16px">3. Check and send</h3>
+    <div class="notice" id="summary"></div>
+    <label class="check"><input type="checkbox" id="adults"><span>We are both adults.</span></label>
+    <label class="check"><input type="checkbox" id="agreed"><span>We both agree to appear in this film, and to our photos and story being used by the studio to make it. They are not shared with anyone else, and we can ask for them to be deleted at any time.</span></label>
+    <p class="help" style="margin-bottom:18px">Nothing is paid here. After you send this, we contact you to confirm your date and arrange payment (pilot price €199).</p>
+    <div class="row"><button class="btn ghost" type="button" id="back2">Back</button><button class="btn" type="submit" id="send">Send our story</button></div>
+  </form>
+
+  <!-- 4. Photos -->
+  <section id="s4" hidden>
+    <h3 style="margin-bottom:6px">4. Your photos</h3>
+    <p class="help" style="margin-bottom:18px">Three to five photos of each of you: face clearly visible, good light, no sunglasses, one person per photo if you can. JPEG, PNG or iPhone photos, up to 12 MB each.</p>
+    <div class="two">
+      <div><div class="drop"><b id="who1">Person 1</b><label class="btn small ghost" for="f1">Choose photos</label><input id="f1" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden><span class="help" id="c1">No photos yet</span></div><div class="thumbs" id="t1"></div></div>
+      <div><div class="drop"><b id="who2">Person 2</b><label class="btn small ghost" for="f2">Choose photos</label><input id="f2" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden><span class="help" id="c2">No photos yet</span></div><div class="thumbs" id="t2"></div></div>
+    </div>
+    <p class="help" id="upnote" role="status" style="margin:14px 0"></p>
+    <div class="notice"><b>Keep your private link.</b><br><span class="help">It is your page for this film: you add photos, read your script and approve it there.</span><br><a id="mine" href="#" style="word-break:break-all"></a></div>
+    <a class="btn" id="finish" href="#">Done: go to our film page</a>
+  </section>
+</div></main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const picked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+const query = new URLSearchParams(location.search);
+let order = query.get("o") && query.get("t") ? { id: query.get("o"), token: query.get("t") } : null;
+const steps = ["s1", "s2", "s3", "s4"];
+const titles = ["Let's make your film.", "Tell us your story.", "Almost there.", "Now your faces."];
+
+function show(step) {
+  steps.forEach((id, at) => { $(id).hidden = at !== step; });
+  document.querySelectorAll(".steps i").forEach((bar, at) => bar.classList.toggle("on", at <= step));
+  $("title").textContent = titles[step];
+  $("error").hidden = true;
+  $("title").focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function fail(message, field) { $("error").textContent = message; $("error").hidden = false; if (field) $(field).focus(); window.scrollTo({ top: 0, behavior: "smooth" }); return false; }
+
+const collect = () => ({
+  people: [{ name: $("n1").value, say: $("p1").value }, { name: $("n2").value, say: $("p2").value }],
+  contact: { name: $("cname").value, email: $("email").value, phone: $("phone").value, role: picked("role") },
+  event: { date: $("date").value, venue: $("venue").value, language: picked("language") },
+  story: { began: $("began").value, detail: $("detail").value, ending: $("ending").value, avoid: $("avoid").value, style: picked("style") },
+  consent: { adults: $("adults").checked, agreed: $("agreed").checked },
+});
+
+$("s1").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if ($("n1").value.trim().length < 2) return fail("Please write the first name.", "n1");
+  if ($("n2").value.trim().length < 2) return fail("Please write your partner's first name.", "n2");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("email").value.trim())) return fail("Please write an email address we can reach you at.", "email");
+  show(1);
+});
+$("s2").addEventListener("submit", (event) => {
+  event.preventDefault();
+  for (const [id, what] of [["began", "how it began"], ["detail", "what your friends would recognize"], ["ending", "how the film should lead into your entrance"]]) if ($(id).value.trim().length < 10) return fail(`Please tell us ${what} (a sentence or two).`, id);
+  const data = collect();
+  $("summary").textContent = "";
+  for (const [label, value] of [["The film", `${data.people[0].name.trim()} & ${data.people[1].name.trim()} · ${data.event.language === "el" ? "Greek" : "English"} · ${document.querySelector('input[name="style"]:checked').nextElementSibling.textContent}`], ["Wedding", [data.event.date, data.event.venue].filter(Boolean).join(" · ") || "Date not given yet"], ["We reach you at", [data.contact.email, data.contact.phone].filter(Boolean).join(" · ")]]) {
+    const line = document.createElement("div"); const b = document.createElement("b"); b.textContent = `${label}: `; line.append(b, value); $("summary").append(line);
+  }
+  show(2);
+});
+$("back1").onclick = () => show(0);
+$("back2").onclick = () => show(1);
+
+$("s3").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!$("adults").checked || !$("agreed").checked) return fail("Please tick both boxes: we can only make the film if you are both adults and both agree.");
+  $("send").disabled = true;
+  try {
+    const response = await fetch("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(collect()) });
+    const data = await response.json();
+    if (response.status === 201) { order = data; history.replaceState(null, "", `start.html?o=${data.id}&t=${data.token}`); photos(); return; }
+    fail(response.status === 429 ? "Too many tries from this connection. Please try again in an hour." : response.status === 400 ? `Please check: ${data.fields.join(", ")}.` : "We could not save this. Please try again.");
+  } catch { fail("We could not reach the studio. Check your connection and try again."); }
+  $("send").disabled = false;
+});
+
+async function photos() {
+  const mine = `${location.origin}/film.html?o=${order.id}&t=${order.token}`;
+  $("mine").textContent = mine; $("mine").href = mine; $("finish").href = mine;
+  show(3);
+  const view = await fetch(`/api/orders/${order.id}?t=${order.token}`).then((response) => (response.ok ? response.json() : null)).catch(() => null);
+  if (!view) return fail("This link does not open an order. Start again from the beginning.");
+  $("who1").textContent = view.people[0].name; $("who2").textContent = view.people[1].name;
+  counts(view.photos);
+}
+const counts = (numbers) => numbers.forEach((count, at) => { $(`c${at + 1}`).textContent = count ? `${count} photo${count === 1 ? "" : "s"} received` : "No photos yet"; });
+const REASONS = { size: "is larger than 12 MB", type: "is not a photo we can read (use JPEG, PNG or an iPhone photo)", "too-many": "is one too many (8 photos each is the limit)" };
+for (const person of [0, 1]) {
+  $(`f${person + 1}`).addEventListener("change", async (event) => {
+    const files = [...event.target.files]; event.target.value = "";
+    for (const [at, file] of files.entries()) {
+      $("upnote").textContent = `Sending photo ${at + 1} of ${files.length}…`;
+      const response = await fetch(`/api/orders/${order.id}/photos?t=${order.token}&person=${person}`, { method: "PUT", headers: { "content-type": "application/octet-stream" }, body: file }).catch(() => null);
+      const data = response ? await response.json().catch(() => ({})) : {};
+      if (response && response.status === 201) {
+        counts(data.photos);
+        // A small picture of what was sent, from the phone's own copy (iPhone formats may not show here).
+        const picture = document.createElement("img"); picture.alt = `Photo sent for ${$(`who${person + 1}`).textContent}`; picture.src = URL.createObjectURL(file); picture.onerror = () => picture.remove(); $(`t${person + 1}`).append(picture);
+      } else { $("upnote").textContent = `"${file.name}" ${REASONS[data.error] || "could not be sent"}.`; return; }
+    }
+    $("upnote").textContent = "Photos received.";
+  });
+}
+if (order) photos();
+</script>
+</body>
+</html>
